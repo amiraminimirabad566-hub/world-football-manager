@@ -3,7 +3,7 @@
 const pick=(o,ks)=>{for(const k of ks)if(o&&o[k]!=null&&String(o[k]).trim()!=='')return o[k];return ''};
 const info={loaded:false,available:false,season:'نامشخص',clubs:[],squads:[],coaches:[],leagues:[],reason:'در حال بارگذاری اطلاعات فوتبال...',groups:new Map()};
 function load(){fetch('./data/football-data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('دیتابیس واقعی هنوز منتشر نشده است.');return r.json()}).then(raw=>{
- info.loaded=true;info.available=!!raw.available;info.season=raw.season||'نامشخص';info.reason=raw.reason||'';info.squads=Array.isArray(raw.squads)?raw.squads:[];info.coaches=Array.isArray(raw.coaches)?raw.coaches:[];info.leagues=Array.isArray(raw.leagues)?raw.leagues:[];
+ info.loaded=true;info.available=!!raw.available;info.season=raw.season||'نامشخص';info.reason=raw.reason||'';info.squads=Array.isArray(raw.squads)?raw.squads:(raw.squads&&typeof raw.squads==='object'?Object.values(raw.squads):[]);info.coaches=Array.isArray(raw.coaches)?raw.coaches:[];info.leagues=Array.isArray(raw.leagues)?raw.leagues:[];
  if(info.available){info.clubs=(raw.clubs||[]).map(c=>({name:c.name,country:c.country,league:c.league,icon:'⚽',power:70,budget:0,abbr:String(c.id),sourceKey:String(c.id),clubId:String(c.id),stadium:c.venue||'',logo:c.logo||'',source:'API-Football'}));
   for(const p of info.squads){const k=String(p.team_id||'');if(k){if(!info.groups.has(k))info.groups.set(k,[]);info.groups.get(k).push(p)}}
   if(Array.isArray(window.WFMClubDirectory))window.WFMClubDirectory.splice(0,window.WFMClubDirectory.length,...info.clubs);
