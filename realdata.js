@@ -1,64 +1,16 @@
-/* Real-world football data bridge. Only source-attested records are shown as real. */
-(()=> {
-'use strict';
-const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
-const pick=(o,keys)=>{for(const k of keys){if(o&&o[k]!==undefined&&o[k]!==null&&String(o[k]).trim()!=='')return o[k]}return ''};
-const stateInfo={loaded:false,available:false,season:'2026-27',clubs:[],squads:[],coaches:[],reason:'در حال دریافت داده‌های آزاد...',groups:new Map()};
-function lookup(rows,idKeys,id){return rows.find(r=>idKeys.some(k=>String(r[k]??'')===String(id??'')))||{};}
-function clubName(r){return String(pick(r,['name_en','name','club','club_name','name_fr']));}
-function normalizeClubRow(row,squadRows,sourceKey,raw){
- const name=clubName(row)||String(pick(squadRows[0],['club','club_name','club_en','team','team_name']));
- const clubId=pick(row,['id','club_id','qid','wikidata_qid']);
- const cs=raw.club_seasons.filter(x=>String(pick(x,['club_id','club']))===String(clubId));
- const current=cs.sort((a,b)=>String(pick(b,['season_id','season'])).localeCompare(String(pick(a,['season_id','season']))))[0]||{};
- const comp=lookup(raw.competitions,['id','competition_id'],pick(current,['competition_id','competition']));
- const countryRow=lookup(raw.countries,['id','country_id'],pick(row,['country_id'])||pick(comp,['country_id']));
- const country=String(pick(countryRow,['name_en','name','name_fr'])||pick(row,['country_name','country','country_en','nation'])||'کشور ثبت‌نشده');
- const league=String(pick(comp,['name_en','name','name_fr'])||pick(row,['competition_name','league','competition','league_name'])||'لیگ ثبت‌نشده');
- const positions=new Set(squadRows.map(p=>String(pick(p,['position','position_label_raw','role'])).toLowerCase()));
- const depth=Math.min(18,squadRows.length/2);
- const coverage=(['gk','goalkeeper','دروازه بان','دروازه‌بان'].some(x=>[...positions].some(p=>p.includes(x)))?3:0)+(['defender','مدافع','df'].some(x=>[...positions].some(p=>p.includes(x)))?2:0)+(['forward','مهاجم','fw'].some(x=>[...positions].some(p=>p.includes(x)))?2:0);
- return {name,country,league,icon:'⚽',power:60+depth+coverage,budget:0,abbr:String(clubId||sourceKey).replace(/[^a-z0-9]/gi,'').slice(0,20)||sourceKey,source:'OpenFootballBase',sourceKey,clubId,stadium:pick(row,['stadium','stadium_name'])};
-}
-function normalizePlayer(row){
- return {name:String(pick(row,['player','player_name','name','name_en'])),role:String(pick(row,['position','position_label_raw','role'])||'نامشخص'),age:Number(pick(row,['age','player_age']))||null,shirtNumber:pick(row,['shirt_number','number','shirt_no'])||'',nationality:String(pick(row,['nationality','country','nationality_name'])||''),confidence:String(pick(row,['confidence','source'])||'ثبت منبع'),ovr:null,value:null,realData:true};
-}
-async function load(){
- try{
-  const res=await fetch('./data/football-data.json',{cache:'no-store'});
-  if(!res.ok)throw new Error('فایل دادهٔ فوتبال در انتشار فعلی پیدا نشد.');
-  const raw=await res.json();
-  stateInfo.loaded=true;stateInfo.available=!!raw.available;stateInfo.season=raw.season||'نامشخص';stateInfo.reason=raw.reason||'';
-  stateInfo.squads=Array.isArray(raw.squads)?raw.squads:[];
-  stateInfo.coaches=Array.isArray(raw.coaches)?raw.coaches:[];
-  if(stateInfo.available){
-   for(const p of stateInfo.squads){const cn=String(pick(p,['club','club_name','club_en','team','team_name']));if(!cn)continue;const key=norm(cn);if(!stateInfo.groups.has(key))stateInfo.groups.set(key,[]);stateInfo.groups.get(key).push(p);}
-   const rawClubs=Array.isArray(raw.clubs)?raw.clubs:[];
-   const rawData={club_seasons:raw.club_seasons||[],competitions:raw.competitions||[],countries:raw.countries||[]};
-   stateInfo.clubs=[...stateInfo.groups.entries()].map(([key,rows])=>{
-    const row=rawClubs.find(c=>[c.name_en,c.name,c.club,c.club_name,c.name_fr].some(v=>v&&norm(v)===key))||{};
-    return normalizeClubRow(row,rows,key,rawData);
-   }).filter(c=>c.name);
-   if(Array.isArray(window.WFMClubDirectory)){
-    const merged=[...(window.WFMClubDirectory||[])];for(const c of stateInfo.clubs){const i=merged.findIndex(x=>x.abbr===c.abbr||norm(x.name)===norm(c.name));if(i>=0)merged[i]={...merged[i],...c};else merged.push(c);}window.WFMClubDirectory.splice(0,window.WFMClubDirectory.length,...merged);
-    if(typeof window.render==='function')window.render();
-   }
-  } else if(Array.isArray(window.WFMClubDirectory)&&typeof window.render==='function'){
-   window.render();
-  }
-  if(typeof window.render==='function')window.render();
-  window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
- }catch(e){
-  stateInfo.loaded=true;stateInfo.available=false;stateInfo.reason=e.message;
-  if(Array.isArray(window.WFMClubDirectory)){if(typeof window.render==='function')window.render();}
-  window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
+/* API-Football data bridge. */
+(()=>{'use strict';
+const pick=(o,ks)=>{for(const k of ks)if(o&&o[k]!=null&&String(o[k]).trim()!=='')return o[k];return ''};
+const info={loaded:false,available:false,season:'نامشخص',clubs:[],squads:[],coaches:[],leagues:[],reason:'در حال بارگذاری اطلاعات فوتبال...',groups:new Map()};
+function load(){fetch('./data/football-data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('دیتابیس واقعی هنوز منتشر نشده است.');return r.json()}).then(raw=>{
+ info.loaded=true;info.available=!!raw.available;info.season=raw.season||'نامشخص';info.reason=raw.reason||'';info.squads=Array.isArray(raw.squads)?raw.squads:[];info.coaches=Array.isArray(raw.coaches)?raw.coaches:[];info.leagues=Array.isArray(raw.leagues)?raw.leagues:[];
+ if(info.available){info.clubs=(raw.clubs||[]).map(c=>({name:c.name,country:c.country,league:c.league,icon:'⚽',power:70,budget:0,abbr:String(c.id),sourceKey:String(c.id),clubId:String(c.id),stadium:c.venue||'',logo:c.logo||'',source:'API-Football'}));
+  for(const p of info.squads){const k=String(p.team_id||'');if(k){if(!info.groups.has(k))info.groups.set(k,[]);info.groups.get(k).push(p)}}
+  if(Array.isArray(window.WFMClubDirectory))window.WFMClubDirectory.splice(0,window.WFMClubDirectory.length,...info.clubs);
  }
-}
-function getSquad(club){return (stateInfo.groups.get(club.sourceKey)||[]).map(normalizePlayer).filter(p=>p.name);}
-function getHeadCoach(club){
- const rows=stateInfo.coaches.filter(r=>String(pick(r,['club_id','club','club_name']))===String(club.clubId)||norm(pick(r,['club_name','club']))===norm(club.name));
- return rows.map(r=>({name:String(pick(r,['coach','manager','person','name','coach_name'])),role:String(pick(r,['role','position'])||'سرمربی'),source:'OpenFootballBase'})).filter(x=>x.name);
-}
-window.WFMRealData={info:stateInfo,load,getSquad,getHeadCoach};
-load();
+ if(typeof window.render==='function')window.render();window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:info}));
+ }).catch(e=>{info.loaded=true;info.available=false;info.reason=e.message;if(typeof window.render==='function')window.render();window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:info}))})}
+function getSquad(c){return (info.groups.get(String(c.clubId||c.sourceKey||''))||[]).map(p=>({name:String(pick(p,['name'])),role:String(pick(p,['position'])||'نامشخص'),age:Number(p.age)||null,shirtNumber:pick(p,['number'])||'',nationality:'',photo:pick(p,['photo']),ovr:null,value:null,realData:true,source:'API-Football'})).filter(p=>p.name)}
+function getHeadCoach(c){return info.coaches.filter(x=>String(x.team_id)===String(c.clubId)).map(x=>({name:x.name,role:x.role||'سرمربی',photo:x.photo||'',source:'API-Football'}))}
+window.WFMRealData={info,load,getSquad,getHeadCoach};load();
 })();
