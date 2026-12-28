@@ -49,3 +49,8 @@ The game is a playable management simulation, not an official database or a full
 - The source can provide player names, positions, shirt numbers, ages and confidence/provenance where available. It does not provide complete player ability ratings, club budgets, full coaching departments or universally reusable crests.
 - Coverage varies by country and season. Wikipedia-derived squad data is CC BY-SA 4.0 and requires attribution; Wikidata is CC0. Club crests may have separate rights.
 - Data explorer: https://florentfougeres.github.io/OpenFootballBase/
+
+
+### Current data connection status
+
+The game code and Pages deployment workflow are in place, but the upstream OpenFootballBase snapshot could not currently be imported: the public release lookup returned “release not found” and the documented Pages manifest URL returned HTTP 404 in the build runner. The last successful deployment therefore contains an empty real-data snapshot (0 club rows, 0 squad rows). The game deliberately does not pretend this is a completed real-world database.
