@@ -44,12 +44,12 @@ def main():
         if not target and squad_files:
             def season_key(f):
                 import re
-                m=re.search(r"(20\\d{2})[-_](\\d{2})", f.name)
+                m=re.search(r"(20\d{2})[-_](\d{2})", f.name)
                 return int(m.group(1))*100+int(m.group(2)) if m else 0
             latest=max(squad_files,key=season_key)
             target=[latest]
             import re
-            m=re.search(r"(20\\d{2})[-_](\\d{2})", latest.name)
+            m=re.search(r"(20\d{2})[-_](\d{2})", latest.name)
             season=(m.group(1)+"-"+m.group(2)) if m else "latest-available"
         clubs=read_table(con,matching("club"))
         squads=read_table(con,target)
