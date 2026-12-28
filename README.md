@@ -54,9 +54,3 @@ The game is a playable management simulation, not an official database or a full
 ### Current data connection status
 
 The game code and Pages deployment workflow are in place, but the upstream OpenFootballBase snapshot could not currently be imported: the public release lookup returned “release not found” and the documented Pages manifest URL returned HTTP 404 in the build runner. The last successful deployment therefore contains an empty real-data snapshot (0 club rows, 0 squad rows). The game deliberately does not pretend this is a completed real-world database.
-
-## Historical club profile: Alborz Amol
-
-A historical profile for Alborz Amol has been added from its public Telegram archive (https://t.me/s/fottballalborzamol). The archive documents age-group activity, including school-football groups, youth and adult teams, goalkeeper coaching, and selected historical match/competition notes. Posts identify Abdullah Moslehi in an older manager/coach context, Ali Moradi Moghadam in an educational-manager/coach role, and Maziar Shabani as a goalkeeper coach. These are archive-era references, not verified current appointments.
-
-The game does not republish names of children listed in under-10/under-12 team notices. It displays age groups and historical club information only. No current first-team roster, player positions, birth dates, or player ratings were verified from the public archive. The club's in-game strength value is a neutral gameplay placeholder, not a real-world rating.
