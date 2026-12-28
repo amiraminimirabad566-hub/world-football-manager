@@ -107,4 +107,27 @@ const oldLoad=window.load;window.load=function(){const ok=oldLoad();if(ok){ensur
 const oldSelect=window.selectClub;window.selectClub=function(c){oldSelect(c);ensure();state.week=1;msg('آغاز همکاری','به '+c.name+' خوش آمدی. هیئت‌مدیره از تو انتظار موفقیت دارد.');saveExtra()};
 document.querySelectorAll('.tab').forEach(b=>{if(!extras.some(x=>x[0]===b.dataset.tab)){b.addEventListener('click',()=>{if(state?.club)ensure()})}});
 ensure();saveExtra();
+const additions=[
+{name:"ریورپلاته",country:"آرژانتین",league:"لیگ آرژانتین",icon:"⚪",power:82,budget:38,abbr:"RIV"},
+{name:"بوکاجونیورز",country:"آرژانتین",league:"لیگ آرژانتین",icon:"🔵",power:81,budget:32,abbr:"BOC"},
+{name:"فلامینگو",country:"برزیل",league:"سری آ برزیل",icon:"🔴",power:84,budget:55,abbr:"FLA"},
+{name:"پالمیراس",country:"برزیل",league:"سری آ برزیل",icon:"🟢",power:85,budget:58,abbr:"PAL"},
+{name:"اینتر میامی",country:"آمریکا",league:"MLS",icon:"🩷",power:80,budget:50,abbr:"MIA"},
+{name:"لس‌آنجلس اف‌سی",country:"آمریکا",league:"MLS",icon:"⚫",power:78,budget:36,abbr:"LAF"},
+{name:"مونتری",country:"مکزیک",league:"لیگ مکزیک",icon:"🔵",power:80,budget:42,abbr:"MTY"},
+{name:"کلوب آمریکا",country:"مکزیک",league:"لیگ مکزیک",icon:"🟡",power:81,budget:45,abbr:"AME"},
+{name:"کاشیما آنتلرز",country:"ژاپن",league:"جی‌لیگ",icon:"🔴",power:76,budget:24,abbr:"KAS"},
+{name:"یوکوهاما مارینوس",country:"ژاپن",league:"جی‌لیگ",icon:"🔵",power:77,budget:25,abbr:"YOK"},
+{name:"العین",country:"امارات",league:"لیگ امارات",icon:"🟣",power:80,budget:45,abbr:"AIN"},
+{name:"الاهلی",country:"مصر",league:"لیگ مصر",icon:"🔴",power:82,budget:35,abbr:"AHL"},
+{name:"الزمالک",country:"مصر",league:"لیگ مصر",icon:"⚪",power:78,budget:25,abbr:"ZAM"},
+{name:"رنجرز",country:"اسکاتلند",league:"لیگ اسکاتلند",icon:"🔵",power:79,budget:35,abbr:"RAN"},
+{name:"سلتیک",country:"اسکاتلند",league:"لیگ اسکاتلند",icon:"🟢",power:80,budget:38,abbr:"CEL"},
+{name:"کلوب بروژ",country:"بلژیک",league:"لیگ بلژیک",icon:"⚫",power:80,budget:38,abbr:"BRU"},
+{name:"اندرلخت",country:"بلژیک",league:"لیگ بلژیک",icon:"🟣",power:77,budget:28,abbr:"AND"},
+{name:"ردبول سالزبورگ",country:"اتریش",league:"بوندس‌لیگا اتریش",icon:"🔴",power:79,budget:34,abbr:"RBS"},
+{name:"شاختار دونتسک",country:"اوکراین",league:"لیگ اوکراین",icon:"🟠",power:77,budget:24,abbr:"SHK"}
+];
+additions.forEach(c=>{if(!clubs.some(x=>x.abbr===c.abbr))clubs.push(c)});
+$('playMatch').onclick=window.play;
 })();
