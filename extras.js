@@ -24,7 +24,7 @@ const style=document.createElement('style');style.textContent=`
 @media(max-width:700px){.data-table{font-size:11px}.data-table td,.data-table th{padding:8px 4px}}
 `;document.head.appendChild(style);
 const originalSave=window.save, originalPlay=window.play, originalTrain=window.train, originalBuy=window.buy;
-const defaults={week:1,season:2026,trainingFocus:'balanced',academy:[],staff:[{role:'دستیار مربی',name:'مربی باتجربه',level:2,salary:1},{role:'مربی بدنساز',name:'متخصص آمادگی',level:2,salary:1},{role:'استعدادیاب',name:'استعدادیاب منطقه‌ای',level:1,salary:1}],wage:5,sponsor:0,seasonPlayed:0,revenue:0,expenses:0,objectives:[],messages:[],historyStats:[],lastTraining:0,lineup:null,transferPool:[]};
+const defaults={week:1,season:2026,trainingFocus:'balanced',academy:[],staff:[],wage:5,sponsor:0,seasonPlayed:0,revenue:0,expenses:0,objectives:[],messages:[],historyStats:[],lastTraining:0,lineup:null,transferPool:[]};
 function ensure(){
  if(typeof state==='undefined')return;
  Object.entries(defaults).forEach(([k,v])=>{if(state[k]===undefined)state[k]=JSON.parse(JSON.stringify(v))});
@@ -59,11 +59,7 @@ function renderExtra(id){
  <div class="metric-grid"><div class="metric">استعدادهای موجود<b>${state.academy.length}</b></div><div class="metric">هزینه استعدادیابی<b>۲ میلیون €</b></div><div class="metric">جوانان جذب‌شده<b>${state.squad.filter(p=>p.age<21).length}</b></div></div>
  <div class="action-row"><button id="scoutYouth">اعزام استعدادیاب</button><button class="secondary" id="promoteYouth">جذب بهترین استعداد</button></div>
  <div id="youthList">${state.academy.length?state.academy.map((p,i)=>youthCard(p,i)).join(''):'<div class="notice">هنوز استعدادیابی انجام نشده است.</div>'}</div>`);
- if(id==='staff')panel(id,`
- <h2>کادر فنی و پشتیبانی</h2><p class="muted">استخدام اعضای بهتر هزینه هفتگی دارد، اما اثر تمرین را افزایش می‌دهد.</p>
- <div class="metric-grid"><div class="metric">اعضای کادر<b>${state.staff.length}</b></div><div class="metric">حقوق هفتگی<b>${money(state.staff.reduce((a,p)=>a+p.salary,0))}</b></div><div class="metric">سطح تخصص<b>${state.staff.reduce((a,p)=>a+p.level,0)}</b></div></div>
- <table class="data-table"><tr><th>سمت</th><th>نام</th><th>سطح</th><th>حقوق هفتگی</th><th>اقدام</th></tr>${state.staff.map((p,i)=>'<tr><td>'+esc(p.role)+'</td><td>'+esc(p.name)+'</td><td>'+p.level+'/5</td><td>'+money(p.salary)+'</td><td><button class="secondary" data-fire="'+i+'">اخراج</button></td></tr>').join('')}</table>
- <div class="action-row"><button id="hireCoach">استخدام مربی تخصصی (۱۲ میلیون €)</button><button class="secondary" id="hireScout">استخدام استعدادیاب (۸ میلیون €)</button></div>`);
+ if(id==='staff'){const coaches=window.WFMRealData?.getHeadCoach(state.club)||[];panel(id,'<h2>کادر فنی باشگاه</h2><p class="muted">فقط نام‌های ثبت‌شده در منبع آزاد نمایش داده می‌شوند. فهرست کامل دستیاران، مربیان تخصصی، پزشکان و مدیر ورزشی در منبع فعلی تضمین نشده است.</p><div class="metric-grid"><div class="metric">سرمربیان ثبت‌شده<b>'+coaches.length+'</b></div></div>'+(coaches.length?coaches.map(c=>'<div class="notice" style="margin:8px 0"><b>'+esc(c.name)+'</b> • '+esc(c.role)+' • منبع: OpenFootballBase</div>').join(''):'<div class="notice">نام سرمربی در دادهٔ فعلی پیدا نشد؛ نامی حدس زده نمی‌شود.</div>')+'<div class="notice">استخدام ساختگی غیرفعال است تا منبع معتبر برای کل کادر فنی متصل شود.</div>');return;}
  if(id==='finance')panel(id,`
  <h2>مدیریت مالی باشگاه</h2><div class="metric-grid"><div class="metric">بودجه فعلی<b>${money(state.budget)}</b></div><div class="metric">درآمد مسابقات<b>${money(state.revenue)}</b></div><div class="metric">هزینه‌های ثبت‌شده<b>${money(state.expenses)}</b></div><div class="metric">حقوق هفتگی<b>${money(state.wage)}</b></div></div>
  <h3>قراردادهای تجاری</h3><p class="muted">اسپانسرها برای هر فصل مبلغی به باشگاه می‌پردازند.</p><div class="action-row"><button id="sponsorSmall">اسپانسر محلی (+۱۵ میلیون €)</button><button class="secondary" id="sponsorBig">اسپانسر بین‌المللی (+۳۰ میلیون €)</button></div>
@@ -89,8 +85,7 @@ function bind(id){
  }
  if(id==='staff'){
  document.querySelectorAll('[data-fire]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fire;if(state.staff.length<=1)return alert('حداقل یک عضو کادر باید باقی بماند.');state.staff.splice(i,1);saveExtra();renderExtra(id)});
- $('hireCoach').onclick=()=>hire('مربی فنی','مربی تاکتیکی',12,3);
- $('hireScout').onclick=()=>hire('استعدادیاب','استعدادیاب بین‌المللی',8,2);
+ // Verified staff hiring is unavailable until a complete staff source is connected.
  }
  if(id==='finance'){
  $('sponsorSmall').onclick=()=>sponsor(15,'اسپانسر محلی');$('sponsorBig').onclick=()=>sponsor(30,'اسپانسر بین‌المللی');
