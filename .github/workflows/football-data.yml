@@ -1,6 +1,11 @@
 name: Refresh real football database
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/football-data.yml"
+      - "tools/import_api_football.py"
   workflow_dispatch:
   schedule:
     - cron: "30 4 * * 1"
