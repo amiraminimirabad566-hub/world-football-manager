@@ -17,7 +17,7 @@ h1{font-size:clamp(23px,4vw,34px);margin:0 0 8px}h2{font-size:18px;margin:0 0 14
 @media(max-width:760px){.span8,.span4,.span6{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}.club-list{grid-template-columns:1fr}.wrap{padding-top:15px}.field{min-height:280px}}
 </style></head>
 <body>
-<header><div class="brand"><div class="logo">W</div><div><b>WORLD FOOTBALL MANAGER</b><small>فصل ۲۰۲۶ • مدیر باشگاه، مربی و معمار موفقیت</small></div></div><span class="pill">نسخه آزمایشی ۰.۱</span></header>
+<header><div class="brand"><div class="logo">W</div><div><b>WORLD FOOTBALL MANAGER</b><small>فصل ۲۰۲۶ • مدیر باشگاه، مربی و معمار موفقیت</small></div></div><span class="pill">نسخه توسعه‌یافته ۱.۰</span></header>
 <main class="wrap">
 <div class="topline"><div><div class="season">فصل ۲۰۲۶ / ۲۰۲۷</div><h1 id="pageTitle">باشگاهت را انتخاب کن</h1></div><div class="row"><span class="pill" id="managerLabel">مدیر: تازه‌کار</span><button class="secondary" id="saveBtn">ذخیره بازی</button></div></div>
 <nav class="tabs" id="tabs"><button class="tab active" data-tab="home">خانه</button><button class="tab" data-tab="squad">ترکیب تیم</button><button class="tab" data-tab="tactics">تاکتیک</button><button class="tab" data-tab="matches">مسابقات</button><button class="tab" data-tab="league">جدول لیگ</button><button class="tab" data-tab="market">بازار نقل‌وانتقالات</button></nav>
@@ -92,4 +92,4 @@ function renderMarket(){if(!state.club)return $("marketList").textContent="اب�
 function buy(i){const value=8+i*4;if(state.budget<value)return alert("بودجه کافی نیست.");state.budget-=value;state.squad.push({name:marketNames[i],role:"بازیکن جدید",age:19+i,ovr:68+i*2,value});save();render();renderMarket();alert("بازیکن به تیم اضافه شد.");}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));$("clubSearch").addEventListener("input",e=>renderClubs(e.target.value.trim()));$("chooseBtn").onclick=()=>$("clubPicker").scrollIntoView({behavior:"smooth"});$("continueBtn").onclick=()=>{if(load())showTab("home")};$("saveBtn").onclick=()=>{save();alert("بازی ذخیره شد.")};$("tacticSave").onclick=()=>{state.formation=$("formation").value;state.mentality=$("mentality").value;state.press=$("press").value;save();renderPitch();alert("تاکتیک ثبت شد.")};$("playMatch").onclick=play;
 render();
-</script></body></html>
+</script><script src="extras.js"></script></body></html>
