@@ -4,7 +4,6 @@
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'');
 const pick=(o,keys)=>{for(const k of keys){if(o&&o[k]!==undefined&&o[k]!==null&&String(o[k]).trim()!=='')return o[k]}return ''};
 const stateInfo={loaded:false,available:false,season:'2026-27',clubs:[],squads:[],coaches:[],reason:'در حال دریافت داده‌های آزاد...',groups:new Map()};
-if(Array.isArray(window.WFMClubDirectory))window.WFMClubDirectory.splice(0);
 function lookup(rows,idKeys,id){return rows.find(r=>idKeys.some(k=>String(r[k]??'')===String(id??'')))||{};}
 function clubName(r){return String(pick(r,['name_en','name','club','club_name','name_fr']));}
 function normalizeClubRow(row,squadRows,sourceKey,raw){
@@ -41,17 +40,17 @@ async function load(){
     return normalizeClubRow(row,rows,key,rawData);
    }).filter(c=>c.name);
    if(Array.isArray(window.WFMClubDirectory)){
-    window.WFMClubDirectory.splice(0,window.WFMClubDirectory.length,...stateInfo.clubs);
+    const merged=[...(window.WFMClubDirectory||[])];for(const c of stateInfo.clubs){const i=merged.findIndex(x=>x.abbr===c.abbr||norm(x.name)===norm(c.name));if(i>=0)merged[i]={...merged[i],...c};else merged.push(c);}window.WFMClubDirectory.splice(0,window.WFMClubDirectory.length,...merged);
     if(typeof window.render==='function')window.render();
    }
   } else if(Array.isArray(window.WFMClubDirectory)&&typeof window.render==='function'){
-   window.WFMClubDirectory.splice(0);window.render();
+   window.render();
   }
   if(typeof window.render==='function')window.render();
   window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
  }catch(e){
   stateInfo.loaded=true;stateInfo.available=false;stateInfo.reason=e.message;
-  if(Array.isArray(window.WFMClubDirectory)){window.WFMClubDirectory.splice(0);if(typeof window.render==='function')window.render();}
+  if(Array.isArray(window.WFMClubDirectory)){if(typeof window.render==='function')window.render();}
   window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
  }
 }
