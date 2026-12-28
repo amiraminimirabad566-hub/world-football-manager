@@ -52,9 +52,12 @@ def main():
             m=re.search(r"(20\d{2})[-_](\d{2})", latest.name)
             season=(m.group(1)+"-"+m.group(2)) if m else "latest-available"
         clubs=read_table(con,matching("club"))
+        club_seasons=read_table(con,matching("club_season"))
+        competitions=read_table(con,matching("competition"))
+        countries=read_table(con,matching("country"))
         squads=read_table(con,target)
         coaches=read_table(con,matching("coach"))
-        payload={"available":bool(squads),"reason":None if squads else "No squad parquet file was found in the release.","season":season,"clubs":clubs,"squads":squads,"coaches":coaches,"source":"OpenFootballBase","sourceUrl":"https://florentfougeres.github.io/OpenFootballBase/","dataLicense":"Wikipedia-derived squad data: CC BY-SA 4.0; Wikidata: CC0. Club logos may have separate rights."}
+        payload={"available":bool(squads),"reason":None if squads else "No squad parquet file was found in the release.","season":season,"clubs":clubs,"club_seasons":club_seasons,"competitions":competitions,"countries":countries,"squads":squads,"coaches":coaches,"source":"OpenFootballBase","sourceUrl":"https://florentfougeres.github.io/OpenFootballBase/","dataLicense":"Wikipedia-derived squad data: CC BY-SA 4.0; Wikidata: CC0. Club logos may have separate rights."}
         con.close()
     dest.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     print(f"Wrote {dest}: {len(payload.get('clubs',[]))} club records, {len(payload.get('squads',[]))} squad rows, season={payload.get('season')}")
