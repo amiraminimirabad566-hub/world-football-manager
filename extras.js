@@ -26,7 +26,7 @@ const style=document.createElement('style');style.textContent=`
 const originalSave=window.save, originalPlay=window.play, originalTrain=window.train, originalBuy=window.buy;
 const defaults={week:1,season:2026,trainingFocus:'balanced',academy:[],staff:[{role:'دستیار مربی',name:'مربی باتجربه',level:2,salary:1},{role:'مربی بدنساز',name:'متخصص آمادگی',level:2,salary:1},{role:'استعدادیاب',name:'استعدادیاب منطقه‌ای',level:1,salary:1}],wage:5,sponsor:0,revenue:0,expenses:0,objectives:[],messages:[],historyStats:[],lastTraining:0};
 function ensure(){
- if(!window.state)return;
+ if(typeof state==='undefined')return;
  Object.entries(defaults).forEach(([k,v])=>{if(state[k]===undefined)state[k]=JSON.parse(JSON.stringify(v))});
  state.squad=(state.squad||[]).map((p,i)=>({...p,fitness:p.fitness??(78+i%18),morale:p.morale??(68+i%25),form:p.form??0,contract:p.contract??(2+i%4),position:p.position??p.role,injury:p.injury??0}));
  if(!state.objectives.length&&state.club)state.objectives=[
@@ -105,6 +105,6 @@ function checkObjectives(){(state.objectives||[]).forEach(o=>{if(o.done)return;l
 const oldRender=window.render;window.render=function(){ensure();oldRender();};
 const oldLoad=window.load;window.load=function(){const ok=oldLoad();if(ok){ensure();saveExtra()}return ok};
 const oldSelect=window.selectClub;window.selectClub=function(c){oldSelect(c);ensure();state.week=1;msg('آغاز همکاری','به '+c.name+' خوش آمدی. هیئت‌مدیره از تو انتظار موفقیت دارد.');saveExtra()};
-document.querySelectorAll('.tab').forEach(b=>{if(!extras.some(x=>x[0]===b.dataset.tab)){b.addEventListener('click',()=>{if(window.state?.club)ensure()})}});
+document.querySelectorAll('.tab').forEach(b=>{if(!extras.some(x=>x[0]===b.dataset.tab)){b.addEventListener('click',()=>{if(state?.club)ensure()})}});
 ensure();saveExtra();
 })();
