@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071b2e"><title>World Football Manager 2026</title>
+<meta name="theme-color" content="#071b2e"><link rel="manifest" href="./manifest.webmanifest"><title>World Football Manager 2026</title>
 <style>
 :root{--bg:#071321;--panel:#102238;--panel2:#142c45;--line:#24415d;--text:#edf5ff;--muted:#9bb0c6;--green:#32d583;--gold:#f7c65f;--blue:#5ca9ff;--red:#ff6b78}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#173b58 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
@@ -92,4 +92,4 @@ function renderMarket(){if(!state.club)return $("marketList").textContent="اب�
 function buy(i){const value=8+i*4;if(state.budget<value)return alert("بودجه کافی نیست.");state.budget-=value;state.squad.push({name:marketNames[i],role:"بازیکن جدید",age:19+i,ovr:68+i*2,value});save();render();renderMarket();alert("بازیکن به تیم اضافه شد.");}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));$("clubSearch").addEventListener("input",e=>renderClubs(e.target.value.trim()));$("chooseBtn").onclick=()=>$("clubPicker").scrollIntoView({behavior:"smooth"});$("continueBtn").onclick=()=>{if(load())showTab("home")};$("saveBtn").onclick=()=>{save();alert("بازی ذخیره شد.")};$("tacticSave").onclick=()=>{state.formation=$("formation").value;state.mentality=$("mentality").value;state.press=$("press").value;save();renderPitch();alert("تاکتیک ثبت شد.")};$("playMatch").onclick=play;
 render();
-</script><script src="extras.js"></script></body></html>
+</script><script src="extras.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>
