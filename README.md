@@ -40,3 +40,12 @@ The game is a playable management simulation, not an official database or a full
 - `manifest.webmanifest`, `sw.js` and `icon.svg` provide the installable app shell and offline caching.
 - GitHub Actions checks JavaScript syntax with `node --check extras.js` before publishing to GitHub Pages.
 - Saves are local to the browser. They do not sync between devices or browsers.
+
+
+## Real football data integration
+
+- The Pages workflow downloads the latest public OpenFootballBase data release and converts available squad Parquet files into `data/football-data.json`.
+- The intended club directory is populated only from clubs with squad rows in the selected season snapshot. Generated placeholder squads and invented transfer targets are being removed.
+- The source can provide player names, positions, shirt numbers, ages and confidence/provenance where available. It does not provide complete player ability ratings, club budgets, full coaching departments or universally reusable crests.
+- Coverage varies by country and season. Wikipedia-derived squad data is CC BY-SA 4.0 and requires attribution; Wikidata is CC0. Club crests may have separate rights.
+- Data explorer: https://florentfougeres.github.io/OpenFootballBase/
