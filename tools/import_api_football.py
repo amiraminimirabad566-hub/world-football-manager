@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, os, sys, urllib.parse, urllib.request
+import json, os, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 BASE="https://v3.football.api-sports.io"
 SEASONS=[2024,2023,2022]
@@ -11,15 +11,25 @@ TARGETS=[
 ("Argentina",["Liga Profesional","Primera División"]),("USA",["Major League Soccer","MLS"]),
 ("South Africa",["Premier Soccer League"]),("Iran",["Persian Gulf Pro League"])]
 class Api:
- def __init__(self,key): self.key=key; self.calls=0
+ def __init__(self,key): self.key=key; self.calls=0; self.last_call=0
  def get(self,path,params=None):
   if self.calls>=90: raise RuntimeError("90-request safety cap reached")
   url=BASE+"/"+path+("?"+urllib.parse.urlencode(params) if params else "")
-  req=urllib.request.Request(url,headers={"x-apisports-key":self.key,"User-Agent":"WorldFootballManager/1.0"})
-  self.calls+=1
-  with urllib.request.urlopen(req,timeout=40) as r: data=json.loads(r.read().decode("utf-8"))
-  if data.get("errors"): raise RuntimeError(str(data["errors"]))
-  return data.get("response",[])
+  for attempt in range(2):
+   wait=6.3-(time.monotonic()-self.last_call)
+   if wait>0: time.sleep(wait)
+   req=urllib.request.Request(url,headers={"x-apisports-key":self.key,"User-Agent":"WorldFootballManager/1.0"})
+   self.calls+=1
+   with urllib.request.urlopen(req,timeout=40) as r: data=json.loads(r.read().decode("utf-8"))
+   self.last_call=time.monotonic()
+   if data.get("errors"):
+    if "rateLimit" in str(data.get("errors")) and attempt==0:
+     print("API minute limit reached; waiting 65 seconds before retry.")
+     time.sleep(65)
+     continue
+    raise RuntimeError(str(data["errors"]))
+   return data.get("response",[])
+  raise RuntimeError("API request rate limit persisted after retry.")
 def n(s): return "".join(x.lower() for x in str(s or "") if x.isalnum())
 def main():
  key=os.environ.get("API_FOOTBALL_KEY","").strip()
