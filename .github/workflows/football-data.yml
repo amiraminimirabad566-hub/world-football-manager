@@ -1,0 +1,39 @@
+name: Refresh real football database
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 4 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: football-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import real leagues, clubs, squads and coaches
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: python tools/import_api_football.py data/football-data.json
+      - name: Commit refreshed database
+        run: |
+          if git diff --quiet -- data/football-data.json; then
+            echo "Football database is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/football-data.json
+          git commit -m "Refresh real football database"
+          git push
