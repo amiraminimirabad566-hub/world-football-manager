@@ -24,6 +24,7 @@ Download the repository and open `index.html` in a modern browser. Keep `extras.
 - Manage club finances, wages, sponsorship income and board objectives.
 - Read club messages, follow the manager career record and win league titles.
 - Save and continue a career in the same browser.
+- Installable progressive web app (PWA) with a basic offline cache for repeat visits.
 
 ## Data accuracy and image rights
 
@@ -33,5 +34,6 @@ The game is a playable management simulation, not an official database or a full
 
 - Static HTML, CSS and JavaScript; no build step or external framework required.
 - `extras.js` contains the expanded career systems.
+- `manifest.webmanifest`, `sw.js` and `icon.svg` provide the installable app shell and offline caching.
 - GitHub Actions checks JavaScript syntax with `node --check extras.js` before publishing to GitHub Pages.
 - Saves are local to the browser. They do not sync between devices or browsers.
