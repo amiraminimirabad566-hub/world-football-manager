@@ -18,13 +18,36 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate JavaScript
-        run: node --check extras.js && node --check pro.js && node --check sw.js
+      - name: Download latest public OpenFootballBase data
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          mkdir -p /tmp/ofb /tmp/ofb/extracted data
+          if gh release download --repo florentfougeres/OpenFootballBase-Data --pattern "*-data.tar.gz" --dir /tmp/ofb; then
+            tar -xzf /tmp/ofb/*-data.tar.gz -C /tmp/ofb/extracted
+          else
+            echo "No public OpenFootballBase release available; app will show an explicit no-data state."
+          fi
+      - name: Install data reader
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export verified squads to JSON
+        run: |
+          python -m pip install --disable-pip-version-check duckdb
+          python tools/import_openfootballbase.py /tmp/ofb/extracted data/football-data.json
+      - name: Validate JavaScript and Python
+        run: |
+          node --check extras.js
+          node --check pro.js
+          node --check realdata.js
+          node --check sw.js
+          python -m py_compile tools/import_openfootballbase.py
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
