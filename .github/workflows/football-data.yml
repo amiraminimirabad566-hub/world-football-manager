@@ -33,12 +33,12 @@ jobs:
         run: python tools/import_api_football.py data/football-data.json
       - name: Commit refreshed database
         run: |
-          if git diff --quiet -- data/football-data.json; then
+          git add -f data/football-data.json
+          if git diff --cached --quiet -- data/football-data.json; then
             echo "Football database is already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/football-data.json
           git commit -m "Refresh real football database"
           git push
