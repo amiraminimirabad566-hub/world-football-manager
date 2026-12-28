@@ -73,7 +73,7 @@ def main():
       squads.append({"team_id":tid,"club":c["name"],"player_id":p.get("id"),"name":p.get("name") or "","position":p.get("position") or "Unknown","age":p.get("age"),"number":p.get("number"),"photo":p.get("photo") or "","source":"API-Football"})
    except Exception as e: errors.append("Squad "+c["name"]+": "+str(e)[:150])
    try:
-    for co in api.get("coachs",{"team":tid}):
+    for co in (api.get("coachs",{"team":tid}) if tid==ids[0] else []):
      if co.get("name"): coaches.append({"team_id":tid,"club":c["name"],"name":co["name"],"age":co.get("age"),"nationality":co.get("nationality") or "","photo":co.get("photo") or "","role":"Head coach","source":"API-Football"})
    except Exception as e: errors.append("Coach "+c["name"]+": "+str(e)[:150])
   chosen_leagues.append({"id":lid,"name":lname,"country":country,"teams":len(league_clubs),"featured_team_ids":ids[:2]})
