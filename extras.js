@@ -137,4 +137,5 @@ const additions=[
 ];
 additions.forEach(c=>{if(!clubs.some(x=>x.abbr===c.abbr))clubs.push(c)});
 $('playMatch').onclick=window.play;
+render();
 })();
