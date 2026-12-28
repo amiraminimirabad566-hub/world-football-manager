@@ -1,35 +1,37 @@
 # World Football Manager 2026
 
-A Persian RTL football management game prototype for the 2026/27 season.
+A Persian, right-to-left football club management game for the 2026/27 career setting. It runs as a static website and stores each career locally in the browser.
+
+## Play online
+
+After the latest GitHub Actions deployment succeeds, open:
+
+https://amiraminimirabad566-hub.github.io/world-football-manager/
 
 ## Run locally
 
-Open `index.html` in a modern browser. Game progress is saved in the browser with localStorage.
+Download the repository and open `index.html` in a modern browser. Keep `extras.js` in the same folder. Progress is stored in browser localStorage on that device and browser.
 
-## Publish with GitHub Pages
+## Current gameplay
 
-1. Open the repository Settings.
-2. Select **Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch `main` and folder `/ (root)`, then Save.
-5. Wait for GitHub Pages to publish the site. The public URL will appear in the Pages section.
+- Select from a growing directory of clubs in Europe, Asia, the Middle East, Africa and the Americas.
+- Manage the squad, train players, set formations, mentality and pressing.
+- Simulate matches and follow the league table and season calendar.
+- Buy players in the sample transfer market.
+- Manage training focus, player fitness, morale, injuries and contract renewals.
+- Develop fictional youth prospects through the academy.
+- Hire and dismiss coaching and scouting staff.
+- Manage club finances, wages, sponsorship income and board objectives.
+- Read club messages, follow the manager career record and win league titles.
+- Save and continue a career in the same browser.
 
-## Included in this starter
+## Data accuracy and image rights
 
-- Club selection across several major leagues, including Iranian clubs.
-- Squad overview and basic player training.
-- Formation, mentality and pressing settings.
-- Match simulation and league table.
-- Transfer market and club budget.
-- Local save/load in the browser.
+The game is a playable management simulation, not an official database or a fully verified 2026/27 football simulator. Player names and transfer-market prospects are sample/generated game data; club strengths and budgets are simplified gameplay values. It does not currently contain verified real-world 2026/27 squads, official club crests, or licensed real-player portraits. Real-world likenesses and official data should only be added from sources with appropriate permissions.
 
-## Data and image rights
+## Technical notes
 
-This is an early playable prototype, not a complete worldwide club and player database. The current player roster is fictional sample data. Real player portraits, accurate 2026/27 squads, club crests and competition data require verified data sources and appropriate image/data rights. No unlicensed real-player likenesses are bundled.
-
-## Next development milestones
-
-- Expand the club and competition database globally.
-- Add verified 2026/27 squad data and player profiles.
-- Improve match engine, calendar, injuries, contracts and scouting.
-- Add multilingual UI and cloud saves.
+- Static HTML, CSS and JavaScript; no build step or external framework required.
+- `extras.js` contains the expanded career systems.
+- GitHub Actions checks JavaScript syntax with `node --check extras.js` before publishing to GitHub Pages.
+- Saves are local to the browser. They do not sync between devices or browsers.
