@@ -18,14 +18,14 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Download latest public OpenFootballBase data
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/ofb /tmp/ofb/extracted data
           if gh release download --repo florentfougeres/OpenFootballBase-Data --pattern "*-data.tar.gz" --dir /tmp/ofb; then
