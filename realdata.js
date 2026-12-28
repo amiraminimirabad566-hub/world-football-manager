@@ -5,8 +5,6 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const pick=(o,keys)=>{for(const k of keys){if(o&&o[k]!==undefined&&o[k]!==null&&String(o[k]).trim()!=='')return o[k]}return ''};
 const stateInfo={loaded:false,available:false,season:'2026-27',clubs:[],squads:[],coaches:[],reason:'در حال دریافت داده‌های آزاد...',groups:new Map()};
 if(Array.isArray(window.WFMClubDirectory))window.WFMClubDirectory.splice(0);
-const alborzAmolClub={name:"البرز آمل",country:"ایران",league:"لیگ مازندران (اطلاعات تاریخی)",icon:"🟢",power:60,budget:0,abbr:"ALB-AMOL",source:"کانال عمومی باشگاه البرز آمل",sourceKey:"alborz-amol",clubId:"alborz-amol",manager:"عبدالله مصلحی (در اطلاعیه‌های قدیمی)",coaches:["علی مرادی مقدم — مدیریت آموزشی و مربی","مازیار شعبانی — مربی آکادمی دروازه‌بانی"],ageGroups:["مدرسه فوتبال: ۶ تا ۸ سال","مدرسه فوتبال: ۸ تا ۱۰ سال","رده ۱۱ تا ۱۲ سال","نونهالان: ۱۳ تا ۱۶ سال","نوجوانان، جوانان و بزرگسالان"],history:["صعود تیم زیر ۱۰ سال به نیمه‌نهایی لیگ شهرستان آمل و دریافت مجوز حضور در لیگ استان (اطلاعیه آبان ۱۴۰۳)","ثبت نتیجه تاریخی ۱–۱ برابر شاهین جویبار در لیگ برتر بزرگسالان مازندران"],dataNote:"اطلاعات تاریخی و ناقص؛ ترکیب فعلی، پست‌ها و آمار فردی از منبع عمومی تأیید نشده است.",sourceUrl:"https://t.me/s/fottballalborzamol"};
-function addAlborzAmol(){if(Array.isArray(window.WFMClubDirectory)&&!window.WFMClubDirectory.some(c=>c.sourceKey==="alborz-amol"))window.WFMClubDirectory.push(alborzAmolClub);}
 function lookup(rows,idKeys,id){return rows.find(r=>idKeys.some(k=>String(r[k]??'')===String(id??'')))||{};}
 function clubName(r){return String(pick(r,['name_en','name','club','club_name','name_fr']));}
 function normalizeClubRow(row,squadRows,sourceKey,raw){
@@ -47,14 +45,13 @@ async function load(){
     if(typeof window.render==='function')window.render();
    }
   } else if(Array.isArray(window.WFMClubDirectory)&&typeof window.render==='function'){
-   window.WFMClubDirectory.splice(0);addAlborzAmol();window.render();
+   window.WFMClubDirectory.splice(0);window.render();
   }
-  addAlborzAmol();
   if(typeof window.render==='function')window.render();
   window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
  }catch(e){
   stateInfo.loaded=true;stateInfo.available=false;stateInfo.reason=e.message;
-  if(Array.isArray(window.WFMClubDirectory)){window.WFMClubDirectory.splice(0);addAlborzAmol();if(typeof window.render==='function')window.render();}
+  if(Array.isArray(window.WFMClubDirectory)){window.WFMClubDirectory.splice(0);if(typeof window.render==='function')window.render();}
   window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
  }
 }
