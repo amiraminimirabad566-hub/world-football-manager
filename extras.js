@@ -136,6 +136,39 @@ const additions=[
 {name:"ردبول سالزبورگ",country:"اتریش",league:"بوندس‌لیگا اتریش",icon:"🔴",power:79,budget:34,abbr:"RBS"},
 {name:"شاختار دونتسک",country:"اوکراین",league:"لیگ اوکراین",icon:"🟠",power:77,budget:24,abbr:"SHK"}
 ];
+additions.push(
+{name:"سویا",country:"اسپانیا",league:"لالیگا",icon:"⚪",power:81,budget:55,abbr:"SEV"},
+{name:"اتلتیک بیلبائو",country:"اسپانیا",league:"لالیگا",icon:"🔴",power:83,budget:48,abbr:"ATH"},
+{name:"ویارئال",country:"اسپانیا",league:"لالیگا",icon:"🟡",power:82,budget:50,abbr:"VIL"},
+{name:"نیوکاسل",country:"انگلیس",league:"لیگ برتر",icon:"⚫",power:84,budget:90,abbr:"NEW"},
+{name:"استون ویلا",country:"انگلیس",league:"لیگ برتر",icon:"🍷",power:83,budget:75,abbr:"AVL"},
+{name:"وستهم",country:"انگلیس",league:"لیگ برتر",icon:"🍷",power:80,budget:60,abbr:"WHU"},
+{name:"لایپزیگ",country:"آلمان",league:"بوندس‌لیگا",icon:"🔴",power:84,budget:70,abbr:"RBL"},
+{name:"اشتوتگارت",country:"آلمان",league:"بوندس‌لیگا",icon:"⚪",power:82,budget:48,abbr:"STU"},
+{name:"رم",country:"ایتالیا",league:"سری آ",icon:"🟡",power:83,budget:65,abbr:"ROM"},
+{name:"لاتزیو",country:"ایتالیا",league:"سری آ",icon:"🩵",power:82,budget:55,abbr:"LAZ"},
+{name:"آتالانتا",country:"ایتالیا",league:"سری آ",icon:"🔵",power:84,budget:60,abbr:"ATA"},
+{name:"موناکو",country:"فرانسه",league:"لوشامپیونه",icon:"🔴",power:83,budget:65,abbr:"MON"},
+{name:"لیل",country:"فرانسه",league:"لوشامپیونه",icon:"🔴",power:81,budget:48,abbr:"LIL"},
+{name:"لیون",country:"فرانسه",league:"لوشامپیونه",icon:"🔵",power:80,budget:50,abbr:"LYO"},
+{name:"الاهلی عربستان",country:"عربستان",league:"لیگ عربستان",icon:"🟢",power:84,budget:90,abbr:"AH2"},
+{name:"القادسیه",country:"عربستان",league:"لیگ عربستان",icon:"🔴",power:79,budget:65,abbr:"QAD"},
+{name:"فولاد",country:"ایران",league:"لیگ برتر ایران",icon:"🔴",power:70,budget:12,abbr:"FOO"},
+{name:"ذوب‌آهن",country:"ایران",league:"لیگ برتر ایران",icon:"🟢",power:68,budget:10,abbr:"ZOB"},
+{name:"ملوان",country:"ایران",league:"لیگ برتر ایران",icon:"⚪",power:69,budget:10,abbr:"MAL"},
+{name:"کاوازاکی فرونتال",country:"ژاپن",league:"جی‌لیگ",icon:"🩵",power:77,budget:26,abbr:"KAW"},
+{name:"گامبا اوساکا",country:"ژاپن",league:"جی‌لیگ",icon:"🔵",power:75,budget:22,abbr:"GAM"},
+{name:"ال‌ای گلکسی",country:"آمریکا",league:"MLS",icon:"⚪",power:77,budget:34,abbr:"GAL2"},
+{name:"نیویورک سیتی",country:"آمریکا",league:"MLS",icon:"🩵",power:75,budget:30,abbr:"NYC"},
+{name:"سائوپائولو",country:"برزیل",league:"سری آ برزیل",icon:"⚪",power:82,budget:42,abbr:"SAO"},
+{name:"بوتافوگو",country:"برزیل",league:"سری آ برزیل",icon:"⚫",power:83,budget:45,abbr:"BOT"},
+{name:"اتلتیکو مینیرو",country:"برزیل",league:"سری آ برزیل",icon:"⚫",power:81,budget:40,abbr:"CAM"},
+{name:"پی‌اس‌وی آیندهوون",country:"هلند",league:"اردیویسه",icon:"🔴",power:84,budget:55,abbr:"PSV"},
+{name:"فاینورد",country:"هلند",league:"اردیویسه",icon:"🔴",power:83,budget:50,abbr:"FEY"},
+{name:"براگا",country:"پرتغال",league:"لیگ پرتغال",icon:"🔴",power:79,budget:35,abbr:"BRA"},
+{name:"بشیکتاش",country:"ترکیه",league:"سوپرلیگ",icon:"⚫",power:80,budget:38,abbr:"BES"},
+{name:"ترابزون‌اسپور",country:"ترکیه",league:"سوپرلیگ",icon:"🔴",power:78,budget:32,abbr:"TRA2"}
+);
 additions.forEach(c=>{if(!clubs.some(x=>x.abbr===c.abbr))clubs.push(c)});
 $('playMatch').onclick=window.play;
 render();
