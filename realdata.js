@@ -46,13 +46,13 @@ async function load(){
    }
   } else if(Array.isArray(window.WFMClubDirectory)&&typeof window.render==='function'){
    window.WFMClubDirectory.splice(0);window.render();
-   const el=document.getElementById('clubList');if(el)el.innerHTML='<div class="notice">دادهٔ واقعی این فصل در انتشار فعلی موجود نیست؛ باشگاه و بازیکن ساختگی نمایش داده نمی‌شود.</div>';
+   const el=document.getElementById('clubList');if(el)el.innerHTML='<div class="notice">فایل دادهٔ واقعی هنوز از منبع عمومی دریافت نشده؛ باشگاه و بازیکن ساختگی نمایش داده نمی‌شود. <a href="https://florentfougeres.github.io/OpenFootballBase/" target="_blank" rel="noopener">مشاهدهٔ پایگاه دادهٔ آزاد فوتبال</a></div>';
   }
   window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
  }catch(e){
   stateInfo.loaded=true;stateInfo.available=false;stateInfo.reason=e.message;
   if(Array.isArray(window.WFMClubDirectory)){window.WFMClubDirectory.splice(0);if(typeof window.render==='function')window.render();}
-  const el=document.getElementById('clubList');if(el)el.innerHTML='<div class="notice">دادهٔ واقعی هنوز بارگذاری نشده است. '+e.message+'</div>';
+  const el=document.getElementById('clubList');if(el)el.innerHTML='<div class="notice">دادهٔ واقعی هنوز بارگذاری نشده است. '+e.message+' <a href="https://florentfougeres.github.io/OpenFootballBase/" target="_blank" rel="noopener">پایگاه دادهٔ آزاد فوتبال</a></div>';
   window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:stateInfo}));
  }
 }
