@@ -23,16 +23,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Download latest public OpenFootballBase data
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download OpenFootballBase public snapshot
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch current-season Parquet files
         run: |
-          mkdir -p /tmp/ofb /tmp/ofb/extracted data
-          if gh release download --repo florentfougeres/OpenFootballBase-Data --pattern "*-data.tar.gz" --dir /tmp/ofb; then
-            tar -xzf /tmp/ofb/*-data.tar.gz -C /tmp/ofb/extracted
-          else
-            echo "No public OpenFootballBase release available; app will show an explicit no-data state."
-          fi
+          python tools/download_openfootballbase.py /tmp/ofb/extracted || echo "OpenFootballBase data unavailable; the game will show no real-data state."
       - name: Install data reader
         uses: actions/setup-python@v5
         with:
