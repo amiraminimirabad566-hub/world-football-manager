@@ -1,5 +1,5 @@
-const CACHE_NAME = "wfm-2026-v2";
-const ASSETS = ["./", "./index.html", "./extras.js", "./pro.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "wfm-2026-v3";
+const ASSETS = ["./", "./index.html", "./extras.js", "./pro.js", "./realdata.js", "./data/football-data.json", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
   self.skipWaiting();
