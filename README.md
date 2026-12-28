@@ -54,3 +54,10 @@ The game is a playable management simulation, not an official database or a full
 ### Current data connection status
 
 The game code and Pages deployment workflow are in place, but the upstream OpenFootballBase snapshot could not currently be imported: the public release lookup returned “release not found” and the documented Pages manifest URL returned HTTP 404 in the build runner. The last successful deployment therefore contains an empty real-data snapshot (0 club rows, 0 squad rows). The game deliberately does not pretend this is a completed real-world database.
+
+
+## Club directory expansion
+
+The game now includes a curated starter directory of well-known clubs from major leagues across Europe, Asia, Africa, North America and South America. This is a club-selection seed, not a verified complete list of current-season participants. Player squads, coaches, shirt numbers and current budgets are not invented. Any displayed starting power/budget values in this seed are gameplay-balancing placeholders, not real-world ratings or financial disclosures.
+
+FotMob has useful team/squad pages, but the available API documentation is community-maintained and unofficial; third-party research also notes restrictions on automated/systematic collection. For verified large-scale squad imports, use a properly licensed feed (for example API-Football, which requires an API key) or individually verified permitted sources. No FotMob bulk scrape has been added.
