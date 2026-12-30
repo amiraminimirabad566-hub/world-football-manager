@@ -20,6 +20,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,7 +33,7 @@ jobs:
       - name: Import next batch of current club squads
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-          SQUAD_BATCH_SIZE: "45"
+          SQUAD_BATCH_SIZE: "90"
         run: python tools/import_api_football.py data/football-data.json
       - name: Commit refreshed database safely
         run: |
