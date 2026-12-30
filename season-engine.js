@@ -58,11 +58,12 @@ function updateStanding(home,away,hg,ag){
  if(hg>ag){h.w++;a.l++;h.pts+=3}else if(hg<ag){a.w++;h.l++;a.pts+=3}else{h.d++;a.d++;h.pts++;a.pts++}
 }
 function eventsFor(h,a,hg,ag){
- const events=[];let goals=hg+ag,used=new Set();
- for(let i=0;i<goals;i++){
-  let minute=1+Math.floor(Math.random()*89);while(used.has(minute))minute=1+Math.floor(Math.random()*89);used.add(minute);
-  events.push({minute,text:(Math.random()<hg/(goals||1)?h:a)+' به گل رسید.'});
- }
+ const events=[];const used=new Set();
+ const add=(team)=>{let minute=1+Math.floor(Math.random()*89);while(used.has(minute))minute=1+Math.floor(Math.random()*89);used.add(minute);events.push({minute,text:team+' به گل رسید.'});};
+ for(let i=0;i<hg;i++)add(h);
+ for(let i=0;i<ag;i++)add(a);
+ if(Math.random()<.24)events.push({minute:1+Math.floor(Math.random()*88),text:'داور یک کارت زرد نشان داد.'});
+ if(Math.random()<.1)events.push({minute:55+Math.floor(Math.random()*30),text:'تعویض در جریان مسابقه انجام شد.'});
  events.push({minute:90,text:'داور پایان مسابقه را اعلام کرد.'});
  events.sort((x,y)=>x.minute-y.minute);
  return events;
