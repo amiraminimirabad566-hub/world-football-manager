@@ -46,7 +46,7 @@ function getStrength(name){
  const c=(window.WFMClubDirectory||[]).find(x=>x.name===name);
  let base=Number(c?.power)||70;
  if(name===state.club?.name){
-  const players=(state.squad||[]).filter(p=>Number.isFinite(Number(p.ovr)));
+  const players=(state.squad||[]).filter(p=>!p.injuryWeeks&&Number.isFinite(Number(p.ovr)));
   if(players.length)base=base*.7+players.reduce((a,p)=>a+Number(p.ovr),0)/players.length*.3;
  }
  return base;
@@ -92,7 +92,7 @@ function simulateRound(){
   state.history=Array.isArray(state.history)?state.history:[];state.history.push(label);
   state.lastMatchReport={label,opponent,home:userHome,score:myGoals+' - '+oppGoals,events:eventsFor(state.club.name,opponent,myGoals,oppGoals),week:state.matchDay+1};
   // Match fatigue is applied only to the manager's registered squad.
-  (state.squad||[]).forEach(p=>{p.fitness=Math.max(35,(Number(p.fitness)||85)-7);if(Math.random()<.018)p.injuryWeeks=1+Math.floor(Math.random()*3)});
+  (state.squad||[]).forEach(p=>{if(p.injuryWeeks>0)p.injuryWeeks=Math.max(0,p.injuryWeeks-1);p.fitness=Math.max(35,(Number(p.fitness)||85)-7);if(!p.injuryWeeks&&Math.random()<.018)p.injuryWeeks=1+Math.floor(Math.random()*3)});
  }
  state.matchDay++;state.played=state.matchDay;state.seasonPlayed=state.matchDay;
  if(typeof save==='function')save();
