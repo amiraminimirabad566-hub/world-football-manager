@@ -2,7 +2,7 @@
 import json, os, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 BASE="https://v3.football.api-sports.io"
-SEASONS=[2024,2023,2022]
+SEASONS=[2026,2025,2024,2023]
 TARGETS=[
 ("England",["Premier League"]),("Spain",["La Liga"]),("Germany",["Bundesliga"]),
 ("Italy",["Serie A"]),("France",["Ligue 1"]),("Portugal",["Primeira Liga","Liga Portugal"]),
