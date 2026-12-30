@@ -74,7 +74,8 @@ def main():
   for c in league_clubs:
    if len(ids)>=2: break
    if c["id"] not in ids: ids.append(c["id"])
-  for tid in ids[:2]:
+  squad_team_ids=[c["id"] for c in league_clubs] if country=="England" and lname=="Premier League" else ids[:2]
+  for tid in squad_team_ids:
    c=next((x for x in league_clubs if x["id"]==tid),None)
    if not c: continue
    try:
@@ -82,13 +83,29 @@ def main():
      for p in g.get("players",[]):
       squads.append({"team_id":tid,"club":c["name"],"player_id":p.get("id"),"name":p.get("name") or "","position":p.get("position") or "Unknown","age":p.get("age"),"number":p.get("number"),"photo":p.get("photo") or "","source":"API-Football"})
    except Exception as e: errors.append("Squad "+c["name"]+": "+str(e)[:150])
-   try:
-    for co in (api.get("coachs",{"team":tid}) if tid==ids[0] else []):
-     if co.get("name"): coaches.append({"team_id":tid,"club":c["name"],"name":co["name"],"age":co.get("age"),"nationality":co.get("nationality") or "","photo":co.get("photo") or "","role":"Head coach","source":"API-Football"})
-   except Exception as e: errors.append("Coach "+c["name"]+": "+str(e)[:150])
-  chosen_leagues.append({"id":lid,"name":lname,"country":country,"teams":len(league_clubs),"featured_team_ids":ids[:2]})
- payload={"available":bool(clubs),"source":"API-Football","provider":"API-Football","season":str(season),"roster_type":"current registered squads","clubs":clubs,"squads":squads,"coaches":coaches,"leagues":chosen_leagues,"api_calls":api.calls,"errors":errors,"reason":None if clubs else "No club records returned."}
- dest=Path(sys.argv[1] if len(sys.argv)>1 else "data/football-data.json"); dest.parent.mkdir(parents=True,exist_ok=True)
+  chosen_leagues.append({"id":lid,"name":lname,"country":country,"teams":len(league_clubs),"featured_team_ids":ids[:2],"logo":lg.get("logo") or "","flag":(item.get("country") or {}).get("flag") or ""})
+ dest=Path(sys.argv[1] if len(sys.argv)>1 else "data/football-data.json")
+ old={}
+ if dest.exists():
+  try: old=json.loads(dest.read_text(encoding="utf-8"))
+  except Exception: old={}
+ # Preserve official Premier League squad names and shirt numbers if the API omits a player.
+ by_club={n(c["name"]):c for c in clubs}
+ by_team_number={(str(p.get("team_id")),str(p.get("number"))):p for p in squads if p.get("number") not in (None,"")}
+ by_team_name={(str(p.get("team_id")),n(p.get("name"))):p for p in squads}
+ for p in old.get("squads",[]):
+  if p.get("source")!="Premier League Official": continue
+  c=by_club.get(n(p.get("club")))
+  if not c or c.get("league_id")!=39: continue
+  tid=str(c["id"]); num=str(p.get("number") or "")
+  match=by_team_number.get((tid,num)) if num else None
+  if not match: match=by_team_name.get((tid,n(p.get("name"))))
+  if match:
+   if not match.get("name"): match["name"]=p.get("name","")
+  else:
+   squads.append({"team_id":c["id"],"club":c["name"],"player_id":None,"name":p.get("name",""),"position":"Unknown","age":None,"number":p.get("number"),"photo":"","source":"Premier League Official"})
+ dest.parent.mkdir(parents=True,exist_ok=True)
+ payload={"available":bool(clubs),"source":"API-Football","provider":"API-Football","season":str(season),"roster_type":"current registered squads","clubs":clubs,"squads":squads,"coaches":coaches,"leagues":chosen_leagues,"league_references":old.get("league_references",[]),"supplemental_sources":old.get("supplemental_sources",[]),"api_calls":api.calls,"errors":errors,"reason":None if clubs else "No club records returned."}
  dest.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
  print(f"Imported {len(chosen_leagues)} leagues, {len(clubs)} clubs, {len(squads)} player rows, {len(coaches)} coaches; season reference={season}; API calls={api.calls}")
  if not clubs: raise SystemExit("No clubs imported.")
