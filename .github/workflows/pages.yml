@@ -32,6 +32,8 @@ jobs:
           node --check extras.js
           node --check pro.js
           node --check realdata.js
+          node --check club-operations.js
+          node --check season-engine.js
           node --check sw.js
           python -m py_compile tools/import_api_football.py
       - name: Upload site
