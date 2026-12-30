@@ -111,6 +111,6 @@ window.WFMClubOperations={renderClubroom,renderTransfers};
 installTab('clubroom','باشگاه من');
 addStyles();
 if(typeof originalSelect==='function')window.selectClub=function(c){originalSelect(c);if(!Number(state.budget))state.budget=25;ensure();save();};
-window.addEventListener('wfm-realdata-ready',()=>{if(state.club&&state.club.clubId){state.club=clubRows().find(c=>String(c.id)===String(state.club.clubId))?state.club:state.club;renderClubroom();}});
+window.addEventListener('wfm-realdata-ready',()=>{if(state.club&&state.club.clubId){const fresh=window.WFMRealData.getSquad(state.club);if(fresh.length)state.squad=fresh;save();render();renderClubroom();}});
 if(state.club&&state.club.clubId&&!Number(state.budget)){state.budget=25;save();}
 })();
