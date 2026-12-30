@@ -30,7 +30,20 @@ Download the repository and open `index.html` in a modern browser. Keep `extras.
 
 ## Data accuracy and image rights
 
-The game is a playable management simulation, not an official database or a fully verified 2026/27 football simulator. Player names and transfer-market prospects are sample/generated game data; club strengths and budgets are simplified gameplay values. It does not currently contain verified real-world 2026/27 squads, official club crests, or licensed real-player portraits. Real-world likenesses and official data should only be added from sources with appropriate permissions.
+The game is a football management simulation. Real-world squad data is kept separate from simulated game values such as club budgets, player ability, transfer fees and match analytics. Those game values are not official ratings or financial disclosures. Official club crests and player portraits may have separate image rights.
+
+## Current real-data coverage
+
+- The Premier League 2026/27 squad-number list published by the Premier League is registered for all 20 clubs.
+- The current Premier League snapshot contains 566 player entries across all 20 clubs, including the player names and shirt numbers listed by the league.
+- Positions, ages, nationalities and portraits are left blank when they have not been independently verified; the game must not invent those fields.
+- This Premier League snapshot is separate from the older API-Football 2024 data for other competitions. Do not treat the whole multi-league database as a current 2026/27 snapshot.
+- The user's FotMob Premier League reference remains recorded as a league reference. The current 2026/27 squad-number import uses the official Premier League publication as its roster source.
+
+Official sources:
+- 2026/27 squad lists: https://www.premierleague.com/en/news/4706139/consulta-todos-los-planteles-de-la-premier-league-202627/
+- 2026/27 squad numbers: https://www.premierleague.com/en/news/4725682/all-20-premier-league-clubs-squad-numbers-for-202627-season
+- FotMob Premier League reference: https://www.fotmob.com/leagues/47/table/premier-league
 
 ## Technical notes
 
