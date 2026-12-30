@@ -4,6 +4,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const originalSelect=window.selectClub;
+const originalLoad=window.load;
 function makeSchedule(){
  const teams=(state.table||[]).map(t=>t.name);
  if(teams.length<2)return [];
@@ -21,8 +22,9 @@ function makeSchedule(){
  return first.concat(first.map(round=>round.map(m=>({home:m.away,away:m.home,played:false}))));
 }
 function ensure(){
- state.matchDay=Number.isInteger(state.matchDay)?state.matchDay:0;
- state.fixtures=Array.isArray(state.fixtures)&&state.fixtures.length?state.fixtures:makeSchedule();
+ const hasSchedule=Array.isArray(state.fixtures)&&state.fixtures.length>0;
+ if(!hasSchedule){state.matchDay=0;state.played=0;state.seasonPlayed=0;state.fixtures=makeSchedule();}
+ else state.matchDay=Number.isInteger(state.matchDay)?state.matchDay:0;
  state.seasonPlayed=state.matchDay;
  state.lastMatchReport=state.lastMatchReport||null;
 }
@@ -137,6 +139,7 @@ if(typeof originalSelect==='function')window.selectClub=function(c){
  state.fixtures=makeSchedule();state.lastMatchReport=null;
  save();
 };
+if(typeof originalLoad==='function')window.load=function(){const ok=originalLoad();if(ok){if(!Array.isArray(state.fixtures)||!state.fixtures.length){state.matchDay=0;state.played=0;state.seasonPlayed=0;state.fixtures=makeSchedule();}ensure();save();renderMatches();}return ok;};
 window.addEventListener('wfm-realdata-ready',install);
 install();
 })();
