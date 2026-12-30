@@ -56,9 +56,11 @@ function renderClubroom(){
  '<p class="muted">فهرست کامل دستیاران، مربیان تخصصی و کادر پزشکی از API فعلی دریافت نشده است.</p></div>'+
  '<div class="card span6"><h3>وضعیت تیم</h3><div class="notice">تعداد بازیکنان موجود در دیتابیس: '+teamRows.length+'. اطلاعات فصل مرجع: '+esc(real()?.season||'نامشخص')+'.</div>'+
  '<div class="notice" style="margin-top:8px">رتبه قدرت، ارزش بازیکنان و بودجه مالی رسمی در این نسخه از منبع معتبر دریافت نمی‌شوند؛ از نمایش عدد جعلی خودداری شده است.</div></div></div>'+
+ '<div class="card" style="margin-top:14px"><h3>قرارداد و دستمزد بازیکنان</h3><div class="notice">مدت قرارداد و حقوق در این بخش مقادیر شبیه‌سازی‌شده برای گیم‌پلی هستند و اطلاعات رسمی قرارداد بازیکنان نیستند.</div><table class="data-table"><tr><th>بازیکن</th><th>مدت قرارداد</th><th>حقوق هفتگی تخمینی</th><th>اقدام</th></tr>'+players.map((p,i)=>{const k=String(p.playerId||p.name),v=state.contracts[k]||(state.contracts[k]={years:3,wage:Math.max(.02,Math.round((Number(p.value)||2)*.012*100)/100)});return '<tr><td>'+esc(p.name)+'</td><td>'+v.years+' سال</td><td>'+Number(v.wage).toFixed(2)+' میلیون €</td><td><button class="secondary" data-renew="'+esc(k)+'">تمدید یک‌ساله</button></td></tr>'}).join('')+'</table><div class="notice" style="margin-top:8px">مجموع حقوق هفتگی تخمینی: '+money(players.reduce((a,p)=>a+Number(state.contracts[String(p.playerId||p.name)]?.wage||0),0))+'</div></div>'+
  '<div class="card" style="margin-top:14px"><h3>آخرین نقل‌وانتقالات این دوران</h3>'+
  (state.transfers.length?'<table class="data-table"><tr><th>بازیکن</th><th>نوع</th><th>مبلغ بازی</th><th>فصل</th></tr>'+state.transfers.slice(-8).reverse().map(t=>'<tr><td>'+esc(t.player)+'</td><td>'+esc(t.type)+'</td><td>'+money(t.fee)+'</td><td>'+esc(t.season||'—')+'</td></tr>').join('')+'</table>':'<div class="notice">هنوز نقل‌وانتقالی ثبت نشده است.</div>')+'</div>';
  $('clubBack').onclick=()=>showTab('home');
+ el.querySelectorAll('[data-renew]').forEach(btn=>btn.onclick=()=>{const v=state.contracts[btn.dataset.renew];if(!v)return;if(v.years>=5)return alert('مدت قرارداد در بازی حداکثر ۵ سال است.');v.years++;v.wage=Math.round(v.wage*1.05*100)/100;state.wageBill=players.reduce((a,p)=>a+Number(state.contracts[String(p.playerId||p.name)]?.wage||0),0);save();renderClubroom();});
 }
 function estimate(p){
  const age=Number(p.age)||24, base=age<21?10:age<25?8:age<29?6:age<32?3:1.5;
