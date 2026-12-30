@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 BASE = "https://v3.football.api-sports.io"
-BATCH_SIZE = int(os.environ.get("SQUAD_BATCH_SIZE", "45"))
+BATCH_SIZE = int(os.environ.get("SQUAD_BATCH_SIZE", "90"))
 DELAY = 6.3
 FLAGS = {
     "England":"gb-eng","Spain":"es","Germany":"de","Italy":"it","France":"fr",
