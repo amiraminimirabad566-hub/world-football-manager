@@ -8,7 +8,7 @@ on:
       - "tools/import_api_football.py"
   workflow_dispatch:
   schedule:
-    - cron: "30 4 * * 1"
+    - cron: "30 4 * * *"
 
 permissions:
   contents: write
@@ -23,15 +23,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Import real leagues, clubs, squads and coaches
+      - name: Import next batch of current club squads
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          SQUAD_BATCH_SIZE: "45"
         run: python tools/import_api_football.py data/football-data.json
-      - name: Commit refreshed database
+      - name: Commit refreshed database safely
         run: |
           git add -f data/football-data.json
           if git diff --cached --quiet -- data/football-data.json; then
@@ -40,5 +43,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh real football database"
+          git commit -m "Refresh current club squads"
+          git pull --rebase origin main
           git push
