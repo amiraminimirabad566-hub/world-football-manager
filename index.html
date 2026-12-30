@@ -63,6 +63,17 @@ input:focus,select:focus{outline:2px solid #a6f04b66;border-color:#a6f04b}
 @media(max-width:900px){.club-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){header{padding:11px 13px}.brand b{font-size:12px}.brand small{font-size:9px}.logo{width:40px;height:40px}.wrap{padding:16px 12px 50px}.tabs{top:64px;border-radius:12px;padding:6px}.tab{padding:10px 13px;font-size:12px}.club-list{grid-template-columns:1fr}.hero{padding:22px;min-height:270px}.hero h1{font-size:29px}.card{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}}
 
+
+/* League-first club selection */
+#continentList,#clubList{margin-top:10px}
+.pick-card{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;background:linear-gradient(120deg,#172e47,#0c1b2e);color:var(--text);border:1px solid #304a67;border-radius:14px;padding:15px;min-height:72px}
+.pick-card:hover{border-color:var(--green);transform:translateY(-2px)}
+.pick-card .pick-meta{display:flex;align-items:center;gap:11px;min-width:0}
+.pick-card .pick-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#28445f;font-size:21px;flex:none}
+.pick-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.coverage{font-size:10px;border-radius:30px;padding:5px 8px;white-space:nowrap;background:#253b51;color:#d4e5f5}
+.coverage.ready{background:#164632;color:#a8f0c5}.coverage.partial{background:#493b1e;color:#ffe2a0}
+.picker-back{margin:0 0 12px}
 </style></head>
 <body>
 <header><div class="brand"><div class="logo">W</div><div><b>WORLD FOOTBALL MANAGER</b><small>فصل ۲۰۲۶ • مدیر باشگاه، مربی و معمار موفقیت</small></div></div><span class="pill">نسخه توسعه‌یافته ۱.۰</span></header>
@@ -73,7 +84,7 @@ input:focus,select:focus{outline:2px solid #a6f04b66;border-color:#a6f04b}
 <div class="grid">
 <div class="card hero span8"><span class="pill">شروع دوران مربیگری</span><h1>از نیمکت تا قهرمانی جهان</h1><p>تیم محبوبت را انتخاب کن، ترکیب و سبک بازی را بساز، در مسابقات نتیجه بگیر و باشگاهت را به قدرت اول فوتبال تبدیل کن.</p><div class="controls"><button id="chooseBtn">انتخاب باشگاه</button><button class="secondary" id="continueBtn">ادامه بازی ذخیره‌شده</button></div><div class="stats"><div class="stat"><small>بودجه نقل‌وانتقالات</small><b id="budgetStat">—</b></div><div class="stat"><small>اعتبار مربی</small><b id="repStat">—</b></div><div class="stat"><small>بازی‌های انجام‌شده</small><b id="playedStat">—</b></div><div class="stat"><small>تعداد جام‌ها</small><b id="trophyStat">۰</b></div></div></div>
 <div class="card span4"><h2>وضعیت باشگاه</h2><div id="clubSummary" class="notice">هنوز باشگاهی انتخاب نکرده‌ای. از فهرست باشگاه‌ها شروع کن.</div></div>
-<div class="card span12" id="clubPicker"><div class="row"><h2>انتخاب از باشگاه‌های مطرح جهان</h2><input id="clubSearch" placeholder="جست‌وجوی باشگاه..." style="max-width:260px"></div><div class="club-list" id="clubList"></div></div>
+<div class="card span12" id="clubPicker"><div class="row"><h2 id="pickerTitle">انتخاب لیگ</h2><input id="clubSearch" placeholder="جست‌وجوی لیگ یا باشگاه..." style="max-width:260px"></div><div id="pickerCrumb" class="notice" style="margin-bottom:12px">ابتدا قاره را انتخاب کن، سپس لیگ و در پایان باشگاهت را انتخاب کن.</div><div id="continentList" class="club-list"></div><div class="club-list" id="clubList"></div></div>
 </div></section>
 <section id="squad" class="view hidden"><div class="grid"><div class="card span8"><h2>بازیکنان تیم</h2><div id="squadList"></div></div><div class="card span4"><h2>اطلاعات تیم</h2><div id="squadInfo" class="notice"></div></div></div></section>
 <section id="tactics" class="view hidden"><div class="grid"><div class="card span6"><h2>آرایش و سبک بازی</h2><label class="muted">سیستم بازی</label><select id="formation"><option>4-3-3</option><option>4-2-3-1</option><option>4-4-2</option><option>3-5-2</option><option>3-4-3</option></select><p><label class="muted">ذهنیت تیم</label></p><select id="mentality"><option value="balanced">متعادل</option><option value="attacking">تهاجمی</option><option value="defensive">دفاعی</option></select><p><label class="muted">شدت پرس</label></p><select id="press"><option value="normal">معمولی</option><option value="high">پرس شدید</option><option value="low">پرس پایین</option></select><div class="controls"><button id="tacticSave">ثبت تاکتیک</button></div></div><div class="card span6"><h2>نمای تاکتیکی</h2><div class="field" id="pitch"></div></div></div></section>
@@ -124,16 +135,61 @@ const marketNames=["مهاجم جوان","هافبک بازی‌ساز","مدا�
 let state={club:null,budget:0,rep:50,played:0,wins:0,draws:0,losses:0,points:0,trophies:0,formation:"4-3-3",mentality:"balanced",press:"normal",squad:[],history:[],table:[]};
 const $=id=>document.getElementById(id);
 function makeSquad(power){return names.slice(0,18).map((n,i)=>({name:n,role:roles[i%roles.length],age:18+(i*3)%14,ovr:Math.max(58,Math.min(91,power+Math.round((Math.random()-.5)*17))),value:2+Math.floor(Math.random()*18)}))}
-function selectClub(c){state.club=c;state.budget=Number(c.budget)||0;state.squad=window.WFMRealData.getSquad(c);state.table=clubs.filter(x=>x.league===c.league).map(x=>({name:x.name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,power:x.power}));save();render();showTab("home");$("clubPicker").scrollIntoView({behavior:"smooth"});}
+function selectClub(c){state.club=c;state.budget=Number(c.budget)||0;state.squad=window.WFMRealData.getSquad(c);state.table=clubs.filter(x=>x.league===c.league&&x.country===c.country).map(x=>({name:x.name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,power:x.power}));save();render();showTab("home");$("clubPicker").scrollIntoView({behavior:"smooth"});}
 function save(){localStorage.setItem("wfm26-save",JSON.stringify(state));}
 function load(){try{const s=JSON.parse(localStorage.getItem("wfm26-save"));if(s&&s.club){state=s;render();return true}}catch(e){}return false}
 function showTab(tab){document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));$(tab).classList.remove("hidden");document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));$("pageTitle").textContent=({home:"مرکز مدیریت",squad:"ترکیب تیم",tactics:"اتاق تاکتیک",matches:"مرکز مسابقات",league:"جدول لیگ",market:"نقل‌وانتقالات"})[tab];if(tab==="squad")renderSquad();if(tab==="tactics")renderPitch();if(tab==="matches")renderMatches();if(tab==="league")renderLeague();if(tab==="market")renderMarket();}
-function renderClubs(filter=""){$("clubList").innerHTML=clubs.filter(c=>(c.name+" "+c.country+" "+c.league).includes(filter)).map(c=>'<button class="club" data-club="'+c.abbr+'"><span class="crest">'+(c.logo?'<img src="'+c.logo+'" alt="" loading="lazy" style="width:32px;height:32px;object-fit:contain">':c.icon)+'</span><span><b>'+c.name+'</b><small>'+c.country+' • '+c.league+' • '+(c.source==='API-Football'?'اطلاعات باشگاه از API-Football':'اطلاعات اولیه')+'</small></span></button>').join("");document.querySelectorAll("[data-club]").forEach(b=>b.onclick=()=>selectClub(clubs.find(c=>c.abbr===b.dataset.club)));}
+
+const continentOf={England:"اروپا",Spain:"اروپا",Germany:"اروپا",Italy:"اروپا",France:"اروپا",Portugal:"اروپا",Netherlands:"اروپا",Turkey:"اروپا","Saudi Arabia":"آسیا",Qatar:"آسیا",Japan:"آسیا","South Korea":"آسیا",Iran:"آسیا",Brazil:"آمریکای جنوبی",Argentina:"آمریکای جنوبی",USA:"آمریکای شمالی","South Africa":"آفریقا"};
+let selectedContinent="";
+let selectedLeagueKey="";
+const leagueKey=c=>String(c.country||"")+"::"+String(c.league||"");
+const hasSquad=c=>!!(window.WFMRealData&&window.WFMRealData.getSquad&&window.WFMRealData.getSquad(c).length);
+function renderClubs(filter=""){
+ const q=String(filter||"").trim().toLowerCase();
+ const continentBox=$("continentList"),clubBox=$("clubList");
+ const allContinents=[...new Set(clubs.map(c=>continentOf[c.country]||"سایر قاره‌ها"))].sort();
+ if(!selectedContinent){
+  $("pickerTitle").textContent="انتخاب قاره";
+  $("pickerCrumb").textContent="مرحله ۱ از ۳ • قاره موردنظر را انتخاب کن.";
+  clubBox.innerHTML="";
+  continentBox.innerHTML=allContinents.filter(x=>!q||x.toLowerCase().includes(q)||clubs.some(c=>(continentOf[c.country]||"سایر قاره‌ها")===x&&(c.country+" "+c.league).toLowerCase().includes(q))).map(x=>{
+   const count=clubs.filter(c=>(continentOf[c.country]||"سایر قاره‌ها")===x).length;
+   return '<button class="pick-card" data-continent="'+x+'"><span class="pick-meta"><span class="pick-symbol">🌍</span><span><b>'+x+'</b><small>'+count+' باشگاه در دیتابیس</small></span></span><span class="coverage">مشاهده لیگ‌ها ←</span></button>';
+  }).join("");
+  document.querySelectorAll("[data-continent]").forEach(b=>b.onclick=()=>{selectedContinent=b.dataset.continent;renderClubs($("clubSearch").value)});
+  return;
+ }
+ if(!selectedLeagueKey){
+  $("pickerTitle").textContent="لیگ‌های "+selectedContinent;
+  $("pickerCrumb").innerHTML='<button class="secondary picker-back" id="backContinents">← بازگشت به قاره‌ها</button><div>مرحله ۲ از ۳ • لیگ موردنظرت را انتخاب کن.</div>';
+  $("backContinents").onclick=()=>{selectedContinent="";renderClubs($("clubSearch").value)};
+  const leagues=[...new Map(clubs.filter(c=>(continentOf[c.country]||"سایر قاره‌ها")===selectedContinent).map(c=>[leagueKey(c),c])).values()];
+  continentBox.innerHTML=leagues.filter(c=>!q||(c.league+" "+c.country).toLowerCase().includes(q)).map(c=>{
+   const key=leagueKey(c),members=clubs.filter(x=>leagueKey(x)===key),ready=members.filter(hasSquad).length;
+   return '<button class="pick-card" data-league="'+encodeURIComponent(key)+'"><span class="pick-meta"><span class="pick-symbol">🏆</span><span><b>'+c.league+'</b><small>'+c.country+' • '+members.length+' باشگاه</small></span></span><span class="coverage '+(ready===members.length?"ready":ready?"partial":"")+'">'+ready+'/'+members.length+' ترکیب موجود</span></button>';
+  }).join("");
+  clubBox.innerHTML="";
+  document.querySelectorAll("[data-league]").forEach(b=>b.onclick=()=>{selectedLeagueKey=decodeURIComponent(b.dataset.league);renderClubs($("clubSearch").value)});
+  return;
+ }
+ const leagueClubs=clubs.filter(c=>leagueKey(c)===selectedLeagueKey);
+ const selected=leagueClubs[0]||{};
+ $("pickerTitle").textContent=selected.league||"باشگاه‌ها";
+ $("pickerCrumb").innerHTML='<button class="secondary picker-back" id="backLeagues">← بازگشت به لیگ‌ها</button><div>مرحله ۳ از ۳ • باشگاهت را از '+(selected.league||"این لیگ")+' انتخاب کن.</div>';
+ $("backLeagues").onclick=()=>{selectedLeagueKey="";renderClubs($("clubSearch").value)};
+ continentBox.innerHTML="";
+ clubBox.innerHTML=leagueClubs.filter(c=>!q||(c.name+" "+c.country+" "+c.league).toLowerCase().includes(q)).map(c=>{
+  const ready=hasSquad(c),coach=window.WFMRealData?.getHeadCoach?.(c)?.length||0;
+  return '<button class="club" data-club-id="'+c.abbr+'"><span class="crest">'+(c.logo?'<img src="'+c.logo+'" alt="" loading="lazy" style="width:32px;height:32px;object-fit:contain">':(c.icon||"⚽"))+'</span><span style="flex:1"><b>'+c.name+'</b><small>'+c.country+' • '+(c.source||"اطلاعات اولیه")+'</small></span><span class="coverage '+(ready?"ready":"partial")+'">'+(ready?"ترکیب بازیکنان موجود":"بدون ترکیب")+(coach?" • مربی":"")+'</span></button>';
+ }).join("");
+ document.querySelectorAll("[data-club-id]").forEach(b=>b.onclick=()=>selectClub(clubs.find(c=>c.abbr===b.dataset.clubId)));
+}
 function render(){renderClubs($("clubSearch").value);$("managerLabel").textContent=state.club?"سرمربی: "+state.club.name:"مدیر: تازه‌کار";$("budgetStat").textContent=state.club?(state.budget>0?state.budget+" میلیون €":"ثبت نشده"):"—";$("repStat").textContent=state.club?state.rep+"/100":"—";$("playedStat").textContent=state.played;$("trophyStat").textContent=state.trophies;$("clubSummary").textContent=state.club?state.club.name+" | "+state.club.country+" | "+state.club.league+" | عمق ترکیب (شاخص تقریبی): "+state.club.power+" | امتیاز فصل: "+state.points:"هنوز باشگاهی انتخاب نکرده‌ای. از فهرست باشگاه‌ها شروع کن.";$("continueBtn").disabled=!localStorage.getItem("wfm26-save");}
 function renderSquad(){if(!state.club)return $("squadList").innerHTML="ابتدا باشگاه انتخاب کن.";if(!state.squad.length)return $("squadList").innerHTML='<div class="notice">برای این باشگاه ترکیب ثبت‌شده‌ای در منبع آزاد در دسترس نیست؛ بازیکن ساختگی نمایش داده نمی‌شود.</div>'; $("squadList").innerHTML=state.squad.map((p,i)=>'<div class="player">'+(p.photo?'<img src="'+p.photo+'" alt="" loading="lazy" style="width:42px;height:42px;border-radius:50%;object-fit:cover">':'<div class="avatar">'+p.name[0]+'</div>')+'<div class="meta"><b>'+p.name+'</b><small>'+p.role+' • '+(p.age||"سن نامشخص")+' • شماره: '+(p.shirtNumber||"—")+'</small></div><span class="rating">'+(p.injuryWeeks?("مصدوم: "+p.injuryWeeks+" هفته"):(p.confidence||"اطلاعات ثبت‌شده"))+'</span></div>').join("");$("squadInfo").textContent="بازیکنان ثبت‌شده: "+state.squad.length+" | فصل داده: "+(window.WFMRealData?.info?.season||"—")+" | امتیاز توانایی فردی در منبع آزاد موجود نیست.";}
 function train(i){alert("امتیاز توانایی واقعی بازیکنان در منبع آزاد موجود نیست؛ این گزینه تا اتصال دادهٔ معتبر غیرفعال است.");}
 function renderPitch(){if(!state.club)return $("pitch").innerHTML="ابتدا باشگاه انتخاب کن.";const slots=state.formation==="4-4-2"?["مهاجم","مهاجم","هافبک","هافبک","هافبک","هافبک","مدافع","مدافع","مدافع","مدافع","دروازه‌بان"]:["مهاجم","وینگر","وینگر","هافبک","هافبک","هافبک","مدافع","مدافع","مدافع","مدافع","دروازه‌بان"];$("pitch").innerHTML=slots.map((s,i)=>'<div class="slot"><b>'+s+'</b>'+((state.squad[i]||{}).name||"بازیکن")+'</div>').join("");$("formation").value=state.formation;$("mentality").value=state.mentality;$("press").value=state.press;}
-function nextOpponent(){if(!state.club)return null;const others=clubs.filter(c=>c.league===state.club.league&&c.abbr!==state.club.abbr);return others[state.played%others.length]||clubs.find(c=>c.abbr!==state.club.abbr);}
+function nextOpponent(){if(!state.club)return null;const others=clubs.filter(c=>c.league===state.club.league&&c.country===state.club.country&&c.abbr!==state.club.abbr);return others[state.played%others.length]||clubs.find(c=>c.abbr!==state.club.abbr);}
 function renderMatches(){if(!state.club)return $("nextMatch").textContent="ابتدا باشگاه انتخاب کن.";const o=nextOpponent();$("nextMatch").innerHTML='<div class="match">'+state.club.icon+' '+state.club.name+' <span class="muted">در برابر</span> '+o.icon+' '+o.name+'</div><p class="muted" style="text-align:center">هفته '+(state.played+1)+' • '+state.club.league+'</p>';$("playMatch").disabled=false;$("lastReport").textContent=state.history.length?state.history[state.history.length-1]:"هنوز مسابقه‌ای انجام نشده است.";}
 function play(){if(!state.club)return alert("اول یک باشگاه انتخاب کن.");const o=nextOpponent();let rated=state.squad.filter(p=>Number.isFinite(p.ovr));let avg=rated.length?rated.reduce((a,p)=>a+p.ovr,0)/rated.length:state.club.power;let strength=state.club.power+(avg-state.club.power)*.45;if(state.mentality==="attacking")strength+=2;if(state.mentality==="defensive")strength-=1;if(state.press==="high")strength+=1;let a=Math.max(0,Math.floor(Math.random()*3+(strength-o.power)/17+1));let b=Math.max(0,Math.floor(Math.random()*3+(o.power-strength)/19+1));if(Math.random()>.7)a++;if(Math.random()>.75)b++;let result=a>b?"برد":a===b?"مساوی":"باخت";state.played++;if(a>b){state.wins++;state.points+=3;state.rep=Math.min(100,state.rep+2)}else if(a===b){state.draws++;state.points++;}else{state.losses++;state.rep=Math.max(1,state.rep-1)}const me=state.table.find(t=>t.name===state.club.name),opp=state.table.find(t=>t.name===o.name);if(me&&opp){me.p++;opp.p++;me.gf+=a;me.ga+=b;opp.gf+=b;opp.ga+=a;if(a>b){me.w++;opp.l++;me.pts+=3}else if(a===b){me.d++;opp.d++;me.pts++;opp.pts++}else{opp.w++;me.l++;opp.pts+=3}}const msg=state.club.name+" "+a+" - "+b+" "+o.name+" | نتیجه: "+result;state.history.push(msg);state.budget+=a>b?3:1;$("matchResult").innerHTML='<div class="match">'+a+' - '+b+'</div><div class="notice" style="text-align:center">نتیجه: '+result+' • درآمد مسابقه به بودجه اضافه شد.</div>';save();render();renderMatches();}
 function renderLeague(){if(!state.club)return $("leagueTable").textContent="ابتدا باشگاه انتخاب کن.";const rows=[...state.table].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));$("leagueTable").innerHTML='<table class="table"><thead><tr><th>#</th><th>باشگاه</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>امتیاز</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(r.name===state.club.name?'me':'')+'"><td>'+(i+1)+'</td><td>'+r.name+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td><b>'+r.pts+'</b></td></tr>').join("")+'</tbody></table>';}
