@@ -125,7 +125,7 @@ function renderMatches(){
 }
 function install(){
  ensure();
- window.nextOpponent=nextOpponent;window.play=simulateRound;
+ window.nextOpponent=nextOpponent;window.play=simulateRound;window.renderMatches=renderMatches;
  $('playMatch').onclick=simulateRound;
  const tab=document.querySelector('[data-tab="matches"]');
  if(tab)tab.addEventListener('click',()=>renderMatches());
