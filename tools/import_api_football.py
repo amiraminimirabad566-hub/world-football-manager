@@ -44,6 +44,22 @@ class Api:
             return payload.get("response") or []
         raise RuntimeError("API rate limit persisted.")
 
+    def available_today(self):
+        # Read the account's live daily quota so retries/older runs cannot
+        # push the free plan over its request limit.
+        try:
+            status = self.get("status", {})
+            if isinstance(status, list):
+                status = status[0] if status else {}
+            requests = (status or {}).get("requests") or {}
+            current = int(requests.get("current", 0))
+            daily_limit = int(requests.get("limit_day", BATCH_SIZE))
+            remaining = max(0, daily_limit - current - 1)
+            return min(max(0, BATCH_SIZE - self.calls), remaining)
+        except Exception as exc:
+            print("Could not read API quota; using a small safe batch:", str(exc)[:140])
+            return min(5, max(0, BATCH_SIZE - self.calls))
+
 def main():
     key = os.environ.get("API_FOOTBALL_KEY", "").strip()
     if not key:
@@ -83,8 +99,10 @@ def main():
 
     targets = [c for c in clubs if c.get("id") and priority(c) < 2]
     targets.sort(key=lambda c: (priority(c), str(c.get("league") or ""), str(c.get("name") or "")))
-    batch = targets[:BATCH_SIZE]
     api = Api(key)
+    batch_limit = api.available_today()
+    batch = targets[:batch_limit]
+    print(f"API-Football daily quota allows {batch_limit} squad requests in this run; {len(targets)} clubs remain.")
     errors = []
     imported = 0
     stamp = datetime.now(timezone.utc).isoformat()
@@ -147,13 +165,13 @@ def main():
         "teams_processed": api.calls,
         "players_imported": imported,
         "teams_remaining": sum(1 for c in clubs if priority(c) < 2),
-        "batch_size": BATCH_SIZE,
+        "batch_size": batch_limit,
         "errors": errors
     }
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Processed {api.calls} clubs; imported {imported} current player rows; {data['squad_refresh']['teams_remaining']} teams still need a squad refresh.")
-    if api.calls == 0:
-        print("No eligible clubs in this batch.")
+    if not batch:
+        print("No API requests available today; remaining clubs will continue on the next scheduled run.")
 
 if __name__ == "__main__":
     main()
