@@ -16,12 +16,14 @@ function clubForSavedState(saved){
  const wanted=aliases[name]||name;
  return info.clubs.find(c=>norm(c.name)===wanted)||null;
 }
+function clubSeason(c){return String(c?.squad_season||c?.squadSeason||c?.season||'فصل نامشخص')}
 function getSquad(c){
  if(!c)return [];
  const id=String(c.clubId||c.sourceKey||c.id||'');
  let rows=info.groups.get(id)||[];
  if(!rows.length&&c.name)rows=info.nameGroups.get(norm(c.name))||[];
- return rows.map(p=>({playerId:p.player_id||null,teamId:p.team_id||null,name:String(pick(p,['name'])),role:String(pick(p,['position'])||'نامشخص'),position:String(pick(p,['position'])||''),age:Number(p.age)||null,shirtNumber:pick(p,['number'])||'',nationality:String(pick(p,['nationality'])||''),photo:pick(p,['photo']),season:p.season||info.season,ovr:null,value:null,realData:true,source:p.source||'منبع ثبت‌شده'})).filter(p=>p.name);
+ const fallbackSeason=clubSeason(c);
+ return rows.map(p=>({playerId:p.player_id||null,teamId:p.team_id||null,name:String(pick(p,['name'])),role:String(pick(p,['position'])||'نامشخص'),position:String(pick(p,['position'])||''),age:Number(p.age)||null,shirtNumber:pick(p,['number'])||'',nationality:String(pick(p,['nationality'])||''),photo:pick(p,['photo']),season:p.season||fallbackSeason,ovr:null,value:null,realData:true,source:p.source||'منبع ثبت‌شده'})).filter(p=>p.name);
 }
 function refreshSelectedClub(){
  try{
@@ -61,6 +63,6 @@ function load(){
   window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:info}));
  }).catch(e=>{info.loaded=true;info.available=false;info.reason=e.message;if(typeof window.render==='function')window.render();window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:info}))});
 }
-function getHeadCoach(c){return info.coaches.filter(x=>String(x.team_id)===String(c?.clubId)).map(x=>({name:x.name,role:x.role||'سرمربی',photo:x.photo||'',source:x.source||'داده ثبت‌شده'}))}
+function getHeadCoach(c){return info.coaches.filter(x=>String(x.team_id)===String(c?.clubId||c?.sourceKey||c?.id)).map(x=>({name:x.name,role:x.role||'سرمربی',photo:x.photo||'',source:x.source||'داده ثبت‌شده',season:x.season||clubSeason(c)}))}
 window.WFMRealData={info,load,getSquad,getHeadCoach,refreshSelectedClub};load();
 })();
