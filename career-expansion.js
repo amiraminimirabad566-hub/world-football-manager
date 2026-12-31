@@ -36,7 +36,7 @@ const show=id=>{
 const note=(title,body,kind='info')=>{ensure();state.career.inbox.unshift({id:Date.now()+Math.random(),title,body,kind,read:false,day:state.played||0});state.career.inbox=state.career.inbox.slice(0,40)};
 const pushNews=(title,body)=>{ensure();state.career.news.unshift({title,body,day:state.played||0});state.career.news=state.career.news.slice(0,20)};
 const coach=()=>window.WFMRealData?.getHeadCoach?.(state.club)?.[0]||null;
-const realSource=()=>window.WFMRealData?.info?.squadSeason||window.WFMRealData?.info?.season||'نامشخص';
+const realSource=()=>window.WFMRealData?.info?.squadSeason||window.WFMRealData?.info?.season||'فصل نامشخص';
 function renderCareer(){
  ensure();const c=state.career,club=state.club,head=coach();
  if(!club){$('careerHubContent').innerHTML='<div class="notice">برای آغاز دوران مربیگری ابتدا باشگاهت را انتخاب کن.</div>';return}
@@ -47,7 +47,7 @@ function renderCareer(){
  $('careerHubContent').innerHTML=
  '<div class="pro-head"><div><h2>مرکز دوران مربیگری</h2><div class="muted">'+esc(club.name)+' • '+esc(club.league)+' • فصل '+(state.season||2026)+'/'+((state.season||2026)+1)+'</div></div><span class="pill">نسخه آزمایشی سیستم مدیریت</span></div>'+
  '<div class="pro-grid"><div class="pro-metric"><small>رضایت هواداران</small><b>'+c.fans+'/100</b></div><div class="pro-metric"><small>اعتماد هیئت‌مدیره</small><b>'+c.boardTrust+'/100</b></div><div class="pro-metric"><small>بودجه شبیه‌سازی‌شده</small><b>'+Number(state.budget||0)+'M €</b></div><div class="pro-metric"><small>سرمربی ثبت‌شده</small><b>'+(head?esc(head.name):'اطلاعات رسمی موجود نیست')+'</b></div></div>'+
- '<div class="grid"><div class="card span6"><h3>صندوق پیام مدیر</h3>'+inbox+'</div><div class="card span6"><h3>سرمربی و کادر فنی</h3>'+(head?'<div class="player">'+(head.photo?'<img src="'+esc(head.photo)+'" style="width:52px;height:52px;object-fit:cover;border-radius:50%" alt="">':'<div class="avatar">👔</div>')+'<div class="meta"><b>'+esc(head.name)+'</b><small>'+esc(head.role||'سرمربی')+' • منبع: '+esc(head.source||'ثبت‌نشده')+' • فصل '+esc(realSource())+'</small></div></div>':'<div class="notice">سرمربی این باشگاه هنوز در منبع رسمی متصل‌شده تأیید نشده است؛ نام یا تصویر حدسی نمایش داده نمی‌شود.</div>')+
+ '<div class="grid"><div class="card span6"><h3>صندوق پیام مدیر</h3>'+inbox+'</div><div class="card span6"><h3>سرمربی و کادر فنی</h3>'+(head?'<div class="player">'+(head.photo?'<img src="'+esc(head.photo)+'" style="width:52px;height:52px;object-fit:cover;border-radius:50%" alt="">':'<div class="avatar">👔</div>')+'<div class="meta"><b>'+esc(head.name)+'</b><small>'+esc(head.role||'سرمربی')+' • منبع: '+esc(head.source||'ثبت‌نشده')+' • فصل '+esc(head.season||realSource())+'</small></div></div>':'<div class="notice">سرمربی این باشگاه هنوز در منبع رسمی متصل‌شده تأیید نشده است؛ نام یا تصویر حدسی نمایش داده نمی‌شود.</div>')+
  '<div class="controls"><button id="hireStaff">استخدام عضو کادر فنی</button><button class="secondary" id="staffOffer">پیشنهاد قرارداد</button></div>'+staffRows+'</div>'+
  '<div class="card span6"><h3>قرارداد بازیکنان</h3>'+contractRows+'<div class="muted">تمدید و فسخ در این نسخه روی ذخیره محلی بازی ثبت می‌شود.</div></div>'+
  '<div class="card span6"><h3>هیئت‌مدیره و هواداران</h3><div class="notice">هدف فصل: قرار گرفتن در نیمه بالایی جدول. این هدف داخل بازی است و داده رسمی باشگاه نیست.</div><div class="controls"><button id="boardReport">گزارش به هیئت‌مدیره</button><button class="secondary" id="pressConf">برگزاری کنفرانس خبری</button></div><h3 style="margin-top:18px">اخبار دنیای فوتبال</h3>'+(c.news.slice(0,4).map(n=>'<div class="notice" style="margin:7px 0"><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p></div>').join('')||'<div class="muted">با ادامه فصل، خبرهای شبیه‌سازی‌شده ساخته می‌شوند.</div>')+'</div>'+
@@ -67,7 +67,7 @@ function addLiveSection(){
 }
 function matchState(){ensure();return state.career.match}
 function getOpponent(){return typeof window.nextOpponent==='function'?window.nextOpponent():null}
-function playerPower(){const p=(state.squad||[]).filter(x=>!x.injuryWeeks);const vals=p.map(x=>Number(x.ovr)).filter(Number.isFinite);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:Number(state.club?.power||68)}
+function playerPower(){const p=(state.squad||[]).filter(x=>!x.injuryWeeks);const vals=p.map(x=>x.ovr==null?NaN:Number(x.ovr)).filter(v=>Number.isFinite(v)&&v>0);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:Number(state.club?.power||68)}
 function startLive(){
  if(!state.club){alert('ابتدا باشگاه انتخاب کن.');return}
  ensure();const opp=getOpponent();if(!opp){alert('حریف در دسترس نیست.');return}
