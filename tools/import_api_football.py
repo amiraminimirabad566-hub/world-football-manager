@@ -87,17 +87,25 @@ def main():
     for row in squads:
         grouped.setdefault(str(row.get("team_id") or ""), []).append(row)
 
-    # Refresh the official Premier League entries first so they gain photos,
-    # ages and positions; then fill every club that has no API-Football squad yet.
+    # Prioritize the user's requested La Liga roster import, then enrich the
+    # official Premier League registrations, then fill other uncovered clubs.
+    # A successful refresh stamps squad_updated_at so the same club is not
+    # requested again on every daily run.
     def priority(club):
-        rows = grouped.get(str(club.get("id")), [])
-        if rows and all(x.get("source") == "Premier League Official" for x in rows):
+        tid = str(club.get("id") or "")
+        rows = grouped.get(tid, [])
+        numeric_id = tid.isdigit()
+        if not numeric_id:
+            return 3  # FotMob-only/reference IDs are not API-Football team IDs.
+        if str(club.get("league_id")) == "140" and not club.get("squad_updated_at"):
             return 0
-        if not rows:
+        if rows and all(x.get("source") == "Premier League Official" for x in rows) and not club.get("squad_updated_at"):
             return 1
-        return 2
+        if not rows:
+            return 2
+        return 3
 
-    targets = [c for c in clubs if c.get("id") and priority(c) < 2]
+    targets = [c for c in clubs if c.get("id") and priority(c) < 3]
     targets.sort(key=lambda c: (priority(c), str(c.get("league") or ""), str(c.get("name") or "")))
     api = Api(key)
     batch_limit = api.available_today()
