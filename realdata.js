@@ -38,6 +38,13 @@ function load(){
   if(info.available){
    const leagueMap=new Map(info.leagues.map(l=>[String(l.id),l]));
    info.clubs=(raw.clubs||[]).map(c=>{const l=leagueMap.get(String(c.league_id))||{};return {id:c.id,name:c.name,country:c.country,league:c.league,leagueLogo:l.logo||((c.league_id)?`https://media.api-sports.io/football/leagues/${c.league_id}.png`:''),leagueFlag:l.flag||'',icon:'⚽',power:70,budget:0,abbr:String(c.id),sourceKey:String(c.id),clubId:String(c.id),stadium:c.venue||'',city:c.city||'',capacity:c.capacity||null,logo:c.logo||'',source:c.squad_source||c.source||'اطلاعات ثبت‌شده'}});
+   // Merge every La Liga club into the actual club picker used by index.html.
+   const faClubNames={'Real Madrid':'رئال مادرید','Barcelona':'بارسلونا','Atletico Madrid':'اتلتیکو مادرید','Athletic Club':'اتلتیک بیلبائو','Valencia':'والنسیا','Villarreal':'ویارئال','Las Palmas':'لاس پالماس','Sevilla':'سویا','Leganes':'لگانس','Celta Vigo':'سلتاویگو','Espanyol':'اسپانیول','Alaves':'آلاوس','Real Betis':'رئال بتیس','Getafe':'ختافه','Girona':'خیرونا','Real Sociedad':'رئال سوسیداد','Valladolid':'وایادولید','Osasuna':'اوساسونا','Rayo Vallecano':'رایو وایکانو','Mallorca':'مایورکا'};
+   if(typeof clubs!=='undefined'&&Array.isArray(clubs)){
+    const spanish=info.clubs.filter(c=>String(c.league)==='La Liga'&&String(c.country)==='Spain').map(c=>({...c,name:faClubNames[c.name]||c.name,country:'اسپانیا',league:'لالیگا',icon:'⚽',power:({529:88,530:85,531:80,532:78,533:82,534:74,536:80,537:70,538:76,540:72,541:91,542:72,543:79,546:72,547:78,548:80,720:70,727:75,728:73,798:74}[c.id]||75),budget:({529:120,530:75,531:45,532:45,533:55,534:25,536:55,537:18,538:30,540:22,541:180,542:20,543:45,546:22,547:35,548:40,720:18,727:22,728:20,798:22}[c.id]||25)}));
+    for(let n=clubs.length-1;n>=0;n--)if(clubs[n].country==='اسپانیا'&&clubs[n].league==='لالیگا')clubs.splice(n,1);
+    clubs.push(...spanish);
+   }
    info.groups.clear();info.nameGroups.clear();
    const idByName=new Map(info.clubs.map(c=>[norm(c.name),String(c.clubId)]));
    for(const p of info.squads){
