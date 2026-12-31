@@ -1,0 +1,168 @@
+{
+  "league": "LALIGA EA SPORTS",
+  "season": "2026/27",
+  "source": "https://www.laliga.com/en-US/laliga-easports/clubs",
+  "note": "Official squad-page source map. This file contains source references only; it does not claim player rosters have been imported.",
+  "clubs": [
+    {
+      "name": "Athletic Club",
+      "slug": "athletic-club",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/athletic-club/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Atlético de Madrid",
+      "slug": "atletico-de-madrid",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/atletico-de-madrid/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "CA Osasuna",
+      "slug": "c-a-osasuna",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/c-a-osasuna/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Celta",
+      "slug": "rc-celta",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/rc-celta/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Deportivo Alavés",
+      "slug": "d-alaves",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/d-alaves/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Elche CF",
+      "slug": "elche-c-f",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/elche-c-f/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "FC Barcelona",
+      "slug": "fc-barcelona",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/fc-barcelona/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Getafe CF",
+      "slug": "getafe-cf",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/getafe-cf/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Levante UD",
+      "slug": "levante-ud",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/levante-ud/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Málaga CF",
+      "slug": "malaga-cf",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/malaga-cf/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "R. Racing Club",
+      "slug": "r-racing-club",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/r-racing-club/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Rayo Vallecano",
+      "slug": "rayo-vallecano",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/rayo-vallecano/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "RC Deportivo",
+      "slug": "rc-deportivo",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/rc-deportivo/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "RCD Espanyol de Barcelona",
+      "slug": "rcd-espanyol",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/rcd-espanyol/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Real Betis",
+      "slug": "real-betis",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/real-betis/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Real Madrid",
+      "slug": "real-madrid",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/real-madrid/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Real Sociedad",
+      "slug": "real-sociedad",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/real-sociedad/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Sevilla FC",
+      "slug": "sevilla-fc",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/sevilla-fc/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Valencia CF",
+      "slug": "valencia-cf",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/valencia-cf/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    },
+    {
+      "name": "Villarreal CF",
+      "slug": "villarreal-cf",
+      "season": "2026/27",
+      "source": "LALIGA official",
+      "squad_url": "https://www.laliga.com/en-US/clubs/villarreal-cf/squad",
+      "roster_import_status": "pending_verified_player_extraction"
+    }
+  ]
+}
