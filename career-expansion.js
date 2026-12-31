@@ -77,7 +77,7 @@ function startLive(){
 }
 function tick(){
  const m=matchState();if(!m||m.status!=='playing')return;
- const next=Math.min(90,m.minute+5);m.minute=next;
+ const next=Math.min(90,m.minute<45?Math.min(45,m.minute+5*m.speed):m.minute+5*m.speed);m.minute=next;
  const diff=(m.myPower-m.opponentPower)/28+(state.mentality==='attacking'?.12:state.mentality==='defensive' ?-.08:0)+(state.press==='high'?.05:0);
  const chance=Math.max(.025,Math.min(.22,.085+diff*.025));
  if(Math.random()<chance){const side=Math.random()<(0.5+diff*.06)?0:1;m.goals[side]++;m.events.push({minute:next,text:(side===0?state.club.name:m.opp)+' گل زد.'})}
@@ -90,6 +90,9 @@ function tick(){
 function finishLive(){
  const m=matchState();if(!m||m.finishedApplied)return;m.finishedApplied=true;
  const a=m.goals[0],b=m.goals[1],result=a>b?'برد':a===b?'مساوی':'باخت';
+ const own=(state.table||[]).find(t=>t.name===state.club?.name),opp=(state.table||[]).find(t=>t.name===m.opp);
+ const apply=(row,gf,ga)=>{if(!row)return;row.p=(row.p||0)+1;row.gf=(row.gf||0)+gf;row.ga=(row.ga||0)+ga;if(gf>ga){row.w=(row.w||0)+1;row.pts=(row.pts||0)+3}else if(gf===ga){row.d=(row.d||0)+1;row.pts=(row.pts||0)+1}else row.l=(row.l||0)+1};
+ apply(own,a,b);apply(opp,b,a);state.matchDay=(state.matchDay||0)+1;state.seasonPlayed=state.matchDay;
  state.played=(state.played||0)+1;
  if(result==='برد'){state.wins=(state.wins||0)+1;state.points=(state.points||0)+3;state.rep=Math.min(100,(state.rep||50)+2)}
  else if(result==='مساوی'){state.draws=(state.draws||0)+1;state.points=(state.points||0)+1}
