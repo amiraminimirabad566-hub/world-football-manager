@@ -8,9 +8,25 @@ function load(){fetch('./data/football-data.json',{cache:'no-store'}).then(r=>{i
   for(const p of info.squads){const k=String(p.team_id||'');if(k){if(!info.groups.has(k))info.groups.set(k,[]);info.groups.get(k).push(p)}}
   if(Array.isArray(window.WFMClubDirectory))window.WFMClubDirectory.splice(0,window.WFMClubDirectory.length,...info.clubs);
  }
- if(typeof window.render==='function')window.render();window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:info}));
+ refreshSelectedClub();if(typeof window.render==='function')window.render();window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:info}));
  }).catch(e=>{info.loaded=true;info.available=false;info.reason=e.message;if(typeof window.render==='function')window.render();window.dispatchEvent(new CustomEvent('wfm-realdata-ready',{detail:info}))})}
-function getSquad(c){return (info.groups.get(String(c.clubId||c.sourceKey||''))||[]).map(p=>({playerId:p.player_id||null,teamId:p.team_id||null,name:String(pick(p,['name'])),role:String(pick(p,['position'])||'نامشخص'),position:String(pick(p,['position'])||''),age:Number(p.age)||null,shirtNumber:pick(p,['number'])||'',nationality:String(pick(p,['nationality'])||''),photo:pick(p,['photo']),season:p.season||info.season,ovr:null,value:null,realData:true,source:p.source||'API-Football'})).filter(p=>p.name)}
+function getSquad(c){
+ const id=String(c.clubId||c.sourceKey||c.id||'');
+ const rows=info.groups.get(id)||[];
+ return rows.map(p=>({playerId:p.player_id||null,teamId:p.team_id||null,name:String(pick(p,['name'])),role:String(pick(p,['position'])||'نامشخص'),position:String(pick(p,['position'])||''),age:Number(p.age)||null,shirtNumber:pick(p,['number'])||'',nationality:String(pick(p,['nationality'])||''),photo:pick(p,['photo']),season:p.season||info.season,ovr:null,value:null,realData:true,source:p.source||'منبع ثبت‌شده'})).filter(p=>p.name);
+}
+function refreshSelectedClub(){
+ try{
+  if(typeof state==='undefined'||!state||!state.club)return;
+  const key=String(state.club.clubId||state.club.sourceKey||state.club.abbr||state.club.id||'');
+  const updated=info.clubs.find(c=>String(c.clubId)===key);
+  if(updated){
+   state.club=updated;
+   state.squad=getSquad(updated);
+   if(typeof save==='function')save();
+  }
+ }catch(e){console.warn('Could not refresh selected club roster:',e)}
+}
 function getHeadCoach(c){return info.coaches.filter(x=>String(x.team_id)===String(c.clubId)).map(x=>({name:x.name,role:x.role||'سرمربی',photo:x.photo||'',source:x.source||'API-Football'}))}
 window.WFMRealData={info,load,getSquad,getHeadCoach};load();
 })();
