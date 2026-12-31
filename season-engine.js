@@ -46,7 +46,7 @@ function getStrength(name){
  const c=(window.WFMClubDirectory||[]).find(x=>x.name===name);
  let base=Number(c?.power)||70;
  if(name===state.club?.name){
-  const players=(state.squad||[]).filter(p=>!p.injuryWeeks&&Number.isFinite(Number(p.ovr)));
+  const players=(state.squad||[]).filter(p=>!p.injuryWeeks&&p.ovr!=null&&Number.isFinite(Number(p.ovr))&&Number(p.ovr)>0);
   if(players.length)base=base*.7+players.reduce((a,p)=>a+Number(p.ovr),0)/players.length*.3;
  }
  return base;
