@@ -74,31 +74,205 @@ def main():
     if not clubs:
         raise SystemExit("No saved clubs found; refusing to replace the database.")
 
-    # API-Football serves competition crests from stable public image URLs.
     for league in leagues:
         lid = league.get("id")
         if lid:
             league["logo"] = league.get("logo") or f"https://media.api-sports.io/football/leagues/{lid}.png"
         country = league.get("country") or ""
         if country in FLAGS:
-            league["flag"] = league.get("flag") or f"https://media.api-sports.io/flags/{FLAGS[country]}.svg"
+            league["flag"] = league.get("flag") or f"https://media.api-sports.io/football/flags/{FLAGS[country]}.svg"
 
+    api = Api(key)
+    available = api.available_today()
+    errors = []
+    imported = 0
+    laliga_players_imported = 0
+    laliga_teams_processed = 0
+    stamp = datetime.now(timezone.utc).isoformat()
+
+    # Rebuild the actual 2026/27 La Liga participant list from API-Football.
+    # The /teams endpoint supplies the season's clubs; /players/squads supplies
+    # each club's current registered players. Both endpoints are documented by
+    # API-Football. Never relabel an older roster as 2026/27.
+    if available >= 1:
+        try:
+            team_response = api.get("teams", {"league": "140", "season": "2026"})
+            if len(team_response) != 20:
+                raise RuntimeError(
+                    f"Expected 20 La Liga teams for 2026/27, API returned {len(team_response)}; "
+                    "kept the existing league data unchanged."
+                )
+
+            old_laliga_ids = {
+                str(c.get("id")) for c in clubs if str(c.get("league_id")) == "140"
+            }
+            references = next(
+                (x for x in data.get("league_references", [])
+                 if str(x.get("fotmob_id")) == "140" or str(x.get("name", "")).lower() == "la liga"),
+                {}
+            )
+            reference_teams = references.get("teams") or []
+            reference_by_name = {norm(t.get("name")): t for t in reference_teams if t.get("name")}
+
+            new_laliga = []
+            for item in team_response:
+                team = item.get("team") or {}
+                venue = item.get("venue") or {}
+                team_id = team.get("id")
+                team_name = team.get("name")
+                if not team_id or not team_name:
+                    continue
+                existing = next((c for c in clubs if str(c.get("id")) == str(team_id)), {})
+                reference = reference_by_name.get(norm(team_name), {})
+                club = dict(existing)
+                club.update({
+                    "id": team_id,
+                    "name": team_name,
+                    "country": team.get("country") or "Spain",
+                    "league": "La Liga",
+                    "league_id": 140,
+                    "season": "2026/27",
+                    "logo": team.get("logo") or f"https://media.api-sports.io/football/teams/{team_id}.png",
+                    "venue": venue.get("name") or club.get("venue") or "",
+                    "city": venue.get("city") or club.get("city") or "",
+                    "capacity": venue.get("capacity") or club.get("capacity"),
+                    "source": "API-Football",
+                })
+                if reference.get("fotmob_id"):
+                    club["fotmob_id"] = reference["fotmob_id"]
+                if reference.get("squad_url"):
+                    club["reference_url"] = reference["squad_url"]
+                new_laliga.append(club)
+
+            if len(new_laliga) != 20:
+                raise RuntimeError(
+                    f"Only {len(new_laliga)} valid La Liga team records were returned; "
+                    "kept the existing league data unchanged."
+                )
+
+            new_ids = {str(c["id"]) for c in new_laliga}
+            old_by_id = {str(c.get("id")): c for c in clubs if str(c.get("league_id")) == "140"}
+
+            # Keep only already-imported 2026/27 API-Football squads. Remove
+            # old-season and placeholder rows so the game cannot show them as current.
+            current_squads_by_id = {}
+            for team_id in new_ids:
+                old_club = old_by_id.get(team_id) or {}
+                old_rows = [s for s in squads if str(s.get("team_id")) == team_id]
+                is_current = (
+                    old_club.get("squad_season") == "2026/27"
+                    and bool(old_rows)
+                    and all(
+                        s.get("source") == "API-Football"
+                        and s.get("season") == "2026/27"
+                        for s in old_rows
+                    )
+                )
+                if is_current:
+                    current_squads_by_id[team_id] = old_rows
+
+            squads = [
+                s for s in squads
+                if str(s.get("team_id")) not in old_laliga_ids
+                and str(s.get("team_id")) not in new_ids
+            ]
+            for rows in current_squads_by_id.values():
+                squads.extend(rows)
+
+            for club in new_laliga:
+                team_id = str(club["id"])
+                if team_id in current_squads_by_id:
+                    old_club = old_by_id.get(team_id) or {}
+                    club["squad_source"] = "API-Football"
+                    club["squad_season"] = "2026/27"
+                    club["squad_updated_at"] = old_club.get("squad_updated_at") or stamp
+                else:
+                    club.pop("squad_updated_at", None)
+                    club.pop("squad_season", None)
+                    club["squad_source"] = "API-Football"
+
+            clubs = [c for c in clubs if str(c.get("league_id")) != "140"] + new_laliga
+
+            for league in leagues:
+                if str(league.get("id")) == "140":
+                    league["teams"] = 20
+                    league["season"] = "2026/27"
+                    league["reference_source"] = "API-Football"
+                    league["reference_season"] = "2026/27"
+
+            # The team-list request used one API call. Continue importing only
+            # clubs that still need a current squad; completed clubs are skipped
+            # on the next daily run.
+            remaining_calls = max(0, available - 1)
+            pending = [
+                c for c in new_laliga
+                if str(c.get("id")) not in current_squads_by_id
+            ]
+            for club in pending[:remaining_calls]:
+                try:
+                    groups = api.get("players/squads", {"team": str(club["id"])})
+                    fresh = []
+                    for group in groups:
+                        team = group.get("team") or {}
+                        for player in group.get("players") or []:
+                            fresh.append({
+                                "team_id": club["id"],
+                                "club": club.get("name") or team.get("name") or "",
+                                "player_id": player.get("id"),
+                                "name": player.get("name") or "",
+                                "position": player.get("position") or "Unknown",
+                                "age": player.get("age"),
+                                "number": player.get("number"),
+                                "photo": player.get("photo") or "",
+                                "season": "2026/27",
+                                "source": "API-Football"
+                            })
+                    if not fresh:
+                        errors.append("No current squad returned: " + str(club.get("name")))
+                        continue
+                    squads.extend(fresh)
+                    club["squad_source"] = "API-Football"
+                    club["squad_season"] = "2026/27"
+                    club["squad_updated_at"] = stamp
+                    laliga_teams_processed += 1
+                    laliga_players_imported += len(fresh)
+                    imported += len(fresh)
+                    print(f"OK La Liga {club.get('name')}: {len(fresh)} players")
+                except Exception as exc:
+                    errors.append(f"La Liga {club.get('name')}: {str(exc)[:180]}")
+                    print(f"ERROR La Liga {club.get('name')}: {str(exc)[:180]}")
+
+            if references:
+                references["team_reference_status"] = "2026/27 teams resolved from API-Football; current squads imported incrementally."
+                references["teams"] = [
+                    {
+                        "name": c.get("name"),
+                        "team_id": c.get("id"),
+                        "squad_season": c.get("squad_season") or "pending",
+                        "source": "API-Football",
+                        **({"fotmob_id": c["fotmob_id"]} if c.get("fotmob_id") else {}),
+                        **({"squad_url": c["reference_url"]} if c.get("reference_url") else {})
+                    }
+                    for c in new_laliga
+                ]
+        except Exception as exc:
+            errors.append("La Liga 2026/27 refresh: " + str(exc)[:220])
+            print("ERROR La Liga 2026/27:", str(exc)[:220])
+    else:
+        errors.append("La Liga 2026/27 refresh deferred: no API requests available today.")
+
+    # Refresh other saved clubs after La Liga has priority.
     grouped = {}
     for row in squads:
         grouped.setdefault(str(row.get("team_id") or ""), []).append(row)
 
-    # Prioritize the user's requested La Liga roster import, then enrich the
-    # official Premier League registrations, then fill other uncovered clubs.
-    # A successful refresh stamps squad_updated_at so the same club is not
-    # requested again on every daily run.
     def priority(club):
         tid = str(club.get("id") or "")
         rows = grouped.get(tid, [])
-        numeric_id = tid.isdigit()
-        if not numeric_id:
-            return 3  # FotMob-only/reference IDs are not API-Football team IDs.
-        if str(club.get("league_id")) == "140" and not club.get("squad_updated_at"):
-            return 0
+        if not tid.isdigit():
+            return 3
+        if str(club.get("league_id")) == "140":
+            return 3
         if rows and all(x.get("source") == "Premier League Official" for x in rows) and not club.get("squad_updated_at"):
             return 1
         if not rows:
@@ -107,13 +281,9 @@ def main():
 
     targets = [c for c in clubs if c.get("id") and priority(c) < 3]
     targets.sort(key=lambda c: (priority(c), str(c.get("league") or ""), str(c.get("name") or "")))
-    api = Api(key)
-    batch_limit = api.available_today()
-    batch = targets[:batch_limit]
-    print(f"API-Football daily quota allows {batch_limit} squad requests in this run; {len(targets)} clubs remain.")
-    errors = []
-    imported = 0
-    stamp = datetime.now(timezone.utc).isoformat()
+    used_after_status = max(0, api.calls - 1)
+    leftover = max(0, available - used_after_status)
+    batch = targets[:leftover]
 
     for club in batch:
         tid = str(club["id"])
@@ -138,23 +308,10 @@ def main():
             if not fresh:
                 errors.append("No current squad returned: " + str(club.get("name")))
                 continue
-
             old_rows = grouped.get(tid, [])
             official = [x for x in old_rows if x.get("source") == "Premier League Official"]
-            api_rows = [x for x in old_rows if x.get("source") != "Premier League Official"]
-            # Keep official PL registrations when API omits a player, but enrich
-            # matching names with verified API metadata.
-            by_name = {norm(x.get("name")): x for x in fresh if norm(x.get("name"))}
-            for old in official:
-                match = by_name.get(norm(old.get("name")))
-                if match:
-                    if not match.get("number"):
-                        match["number"] = old.get("number")
-                    if not match.get("name") or len(str(old.get("name") or "")) > len(str(match.get("name") or "")):
-                        match["name"] = old.get("name")
             squads = [x for x in squads if str(x.get("team_id") or "") != tid]
             squads.extend(fresh)
-            # Official-only entries absent from the current API response remain visible.
             fresh_names = {norm(x.get("name")) for x in fresh}
             squads.extend(x for x in official if norm(x.get("name")) not in fresh_names)
             grouped[tid] = fresh + [x for x in official if norm(x.get("name")) not in fresh_names]
@@ -166,6 +323,9 @@ def main():
             errors.append(f"{club.get('name')}: {str(exc)[:180]}")
             print(f"ERROR {club.get('name')}: {str(exc)[:180]}")
 
+    laliga_clubs = [c for c in clubs if str(c.get("league_id")) == "140"]
+    laliga_remaining = sum(1 for c in laliga_clubs if c.get("squad_season") != "2026/27")
+    data["clubs"] = clubs
     data["squads"] = squads
     data["leagues"] = leagues
     data["squad_refresh"] = {
@@ -173,13 +333,20 @@ def main():
         "teams_processed": api.calls,
         "players_imported": imported,
         "teams_remaining": sum(1 for c in clubs if priority(c) < 2),
-        "batch_size": batch_limit,
+        "laliga_season": "2026/27",
+        "laliga_teams_total": len(laliga_clubs),
+        "laliga_teams_processed_this_run": laliga_teams_processed,
+        "laliga_players_imported_this_run": laliga_players_imported,
+        "laliga_teams_remaining": laliga_remaining,
+        "batch_size": available,
         "errors": errors
     }
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Processed {api.calls} clubs; imported {imported} current player rows; {data['squad_refresh']['teams_remaining']} teams still need a squad refresh.")
-    if not batch:
-        print("No API requests available today; remaining clubs will continue on the next scheduled run.")
+    print(
+        f"Processed {api.calls} API calls; imported {imported} player rows; "
+        f"La Liga 2026/27 squads remaining: {laliga_remaining}."
+    )
+
 
 if __name__ == "__main__":
     main()
